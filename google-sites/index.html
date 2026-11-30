@@ -1407,6 +1407,9 @@ function rawRows(text){
 }
 function sheetRows(text){const all=rawRows(text),head=(all[0]||[]).map(s=>String(s).replace(/\s+/g,''));const col=k=>head.indexOf(k);return all.slice(1).map((r,i)=>({row:i+2,get:k=>{const c=col(k);return c<0?'':tx(r[c])}}))}
 
+// 政府活動：參加政府單位活動＋政府活動名稱／日期範圍／時間／內容（兩個以上單位用「｜」隔開，順序同參加政府單位活動）
+const govText=r=>{const sp=k=>String(r.get(k)||'').split(/[｜|│]/).map(x=>x.trim());const N=sp('政府活動名稱'),D=sp('政府活動日期範圍'),T=sp('政府活動時間'),C=sp('政府活動內容');
+  return String(r.get('參加政府單位活動(澎管處、文化局)')||'').split(/[、,，|｜│]/).map(x=>x.trim()).filter(Boolean).map((u,i)=>[N[i]&&!/[-－]/.test(u)?`${u}-${N[i]}`:u,D[i],T[i],C[i]].filter(Boolean).join(' ')).join('、')};
 function buildRecords(csv){
   const out=[],seen=new Map();
   const add=(kind,sheet,r,o)=>{if(!o.name)return;let id=placeId(kind,o.name,placeOf({...o,kind}));const n=(seen.get(id)||0)+1;seen.set(id,n);if(n>1)id+=`-${n}`;
@@ -1414,7 +1417,7 @@ function buildRecords(csv){
   for(const r of sheetRows(csv.sight))add('sight','景點',r,{name:r.get('景點名稱'),area:r.get('區域(鄉市)'),village:r.get('區域(村里)'),category:r.get('主類別'),description:r.get('簡易說明'),special:r.get('次類別'),phone:'',address:r.get('地址'),hours:'',legend:r.get('傳說')});
   for(const r of sheetRows(csv.food))add('food','美食清單',r,{area:r.get('區域(鄉市)'),village:'',mainCategory:r.get('主類別'),category:r.get('類別'),name:r.get('名稱'),description:r.get('代表餐食／服務'),special:r.get('推薦菜色／行程'),phone:r.get('電話'),address:r.get('地址'),hours:r.get('營業時間'),legend:''});
   for(const r of sheetRows(csv.temple))add('temple','廟宇',r,{name:r.get('廟宇名稱'),area:r.get('區域(鄉市)'),village:r.get('區域(村里)'),category:'廟宇',description:r.get('廟宇史蹟'),special:r.get('主祀'),phone:r.get('電話'),address:r.get('地址'),hours:'',legend:r.get('傳說'),
-    festival:{theme:r.get('元宵主題'),feature:r.get('元宵特色'),dates:r.get('元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)'),hours:r.get('元宵活動時間'),content:r.get('元宵活動內容')}});
+    festival:{theme:r.get('元宵主題'),feature:r.get('元宵特色'),dates:r.get('元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)'),hours:r.get('元宵活動時間'),content:r.get('元宵活動內容'),gov:govText(r)},festivalDm:r.get('元宵活動DM')});
   return out;
 }
 
@@ -1781,7 +1784,7 @@ function bindPhotoErrors(root=document){root.querySelectorAll('[data-place-photo
 function showDetail(r,atPlace=false){
  stopWalking();keys.clear();const kind=KINDS[r.kind],stamped=save.stamps[r.id],node=nodes.find(n=>n.record.id===r.id),near=node&&distanceTo(node)<interactionRange();
  const fields=[['所在地',r.area+(r.village?'・'+r.village:'')],['地址',r.address],['電話',r.phone],['營業時間',r.hours],['推薦內容',r.special],['陸海判定',mapPosition(r)?(navigation?(navigation.isLand(...Object.values(mapPosition(r)))?'陸地':'海洋／海岸外側，互動點須另有道路'):'資料尚未取得'):'無法定位'],['道路互動點',node?.approach?`${node.approach.roadName}（距原表標記約 ${Math.round(node.positionOffset*WORLD_METRES*Math.cos(r.lat*Math.PI/180))} 公尺）`:'附近沒有已收錄道路，或尚未載入此探索區'],['座標',r.lat!==null&&r.lng!==null?`${r.lat}, ${r.lng}`:'']].filter(x=>x[1]);
- const festival=r.festival&&Object.values(r.festival).some(Boolean)?`<h4>原表元宵紀錄</h4><p>${Object.values(r.festival).filter(Boolean).map(escape).join('<br>')}</p><p class="small-note">以上為原表所載日期與內容，請留意適用年份。</p>`:'';
+ const festival=r.festival&&Object.values(r.festival).some(Boolean)?`<h4>原表元宵紀錄</h4><p>${Object.values(r.festival).filter(Boolean).map(escape).join('<br>')}</p>${(m=>m?`<p><img src="https://lh3.googleusercontent.com/d/${m[1]||m[2]}=w1000" alt="" referrerpolicy="no-referrer" style="max-width:100%;border-radius:8px"></p>`:'')(String(r.festivalDm||'').match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/))}<p class="small-note">以上為原表所載日期與內容，請留意適用年份。</p>`:'';
  $('#detail-body').innerHTML=`<div class="detail-tag"><span class="tag">${kind.label}</span><span class="eyebrow">${stamped?'已收藏 '+escape(stamped):'ISLAND DISCOVERY'}</span></div><h2>${escape(r.name)}</h2>${photoGallery(r)}<p>${escape(r.description||'原表未提供進一步簡介，可查看下方地點資料。')}</p><dl class="detail-fields">${fields.map(([a,b])=>`<dt>${a}</dt><dd>${escape(b)}</dd>`).join('')}</dl>${r.legend?`<h4>地方傳說</h4><p>${escape(r.legend)}</p>`:''}${festival}<div class="detail-actions">${near&&!stamped?'<button class="primary" id="collect">蓋下旅行印章</button>':`<button class="primary" id="navigate">${stamped?'再次造訪':'設為探索地點'}</button>`}${safeURL(r.url)?`<a href="${escape(safeURL(r.url))}" target="_blank" rel="noopener noreferrer">原表地圖 ↗</a>`:''}</div>`;
  bindPhotoErrors($('#detail-body'));
  if($('#collect'))$('#collect').onclick=()=>collect(r);if($('#navigate'))$('#navigate').onclick=()=>navigateTo(r);

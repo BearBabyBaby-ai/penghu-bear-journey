@@ -32,6 +32,9 @@ function rawRows(text){
 }
 function sheetRows(text){const all=rawRows(text),head=(all[0]||[]).map(s=>String(s).replace(/\s+/g,''));const col=k=>head.indexOf(k);return all.slice(1).map((r,i)=>({row:i+2,get:k=>{const c=col(k);return c<0?'':tx(r[c])}}))}
 
+// 政府活動：參加政府單位活動＋政府活動名稱／日期範圍／時間／內容（兩個以上單位用「｜」隔開，順序同參加政府單位活動）
+const govText=r=>{const sp=k=>String(r.get(k)||'').split(/[｜|│]/).map(x=>x.trim());const N=sp('政府活動名稱'),D=sp('政府活動日期範圍'),T=sp('政府活動時間'),C=sp('政府活動內容');
+  return String(r.get('參加政府單位活動(澎管處、文化局)')||'').split(/[、,，|｜│]/).map(x=>x.trim()).filter(Boolean).map((u,i)=>[N[i]&&!/[-－]/.test(u)?`${u}-${N[i]}`:u,D[i],T[i],C[i]].filter(Boolean).join(' ')).join('、')};
 export function buildRecords(csv){
   const out=[],seen=new Map();
   const add=(kind,sheet,r,o)=>{if(!o.name)return;let id=placeId(kind,o.name,placeOf({...o,kind}));const n=(seen.get(id)||0)+1;seen.set(id,n);if(n>1)id+=`-${n}`;
@@ -39,7 +42,7 @@ export function buildRecords(csv){
   for(const r of sheetRows(csv.sight))add('sight','景點',r,{name:r.get('景點名稱'),area:r.get('區域(鄉市)'),village:r.get('區域(村里)'),category:r.get('主類別'),description:r.get('簡易說明'),special:r.get('次類別'),phone:'',address:r.get('地址'),hours:'',legend:r.get('傳說')});
   for(const r of sheetRows(csv.food))add('food','美食清單',r,{area:r.get('區域(鄉市)'),village:'',mainCategory:r.get('主類別'),category:r.get('類別'),name:r.get('名稱'),description:r.get('代表餐食／服務'),special:r.get('推薦菜色／行程'),phone:r.get('電話'),address:r.get('地址'),hours:r.get('營業時間'),legend:''});
   for(const r of sheetRows(csv.temple))add('temple','廟宇',r,{name:r.get('廟宇名稱'),area:r.get('區域(鄉市)'),village:r.get('區域(村里)'),category:'廟宇',description:r.get('廟宇史蹟'),special:r.get('主祀'),phone:r.get('電話'),address:r.get('地址'),hours:'',legend:r.get('傳說'),
-    festival:{theme:r.get('元宵主題'),feature:r.get('元宵特色'),dates:r.get('元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)'),hours:r.get('元宵活動時間'),content:r.get('元宵活動內容')}});
+    festival:{theme:r.get('元宵主題'),feature:r.get('元宵特色'),dates:r.get('元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)'),hours:r.get('元宵活動時間'),content:r.get('元宵活動內容'),gov:govText(r)},festivalDm:r.get('元宵活動DM')});
   return out;
 }
 

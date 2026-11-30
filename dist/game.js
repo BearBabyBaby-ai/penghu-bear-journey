@@ -11,7 +11,7 @@ import {askPlaces} from './ask.js?v=20261125-live1';
 import {loadFerrySheet} from './ferry-sheet.js?v=20261016-sheet1';
 import {loadBuildings} from './buildings.js?v=20261025-3d1';
 import {GpsNav} from './gpsnav.js?v=20261026-enf4';
-import {loadSheetData} from './sheet-data.js?v=20261125-live1';
+import {loadSheetData} from './sheet-data.js?v=20261130-gov1';
 import {migrateId,migrateSave} from './id-migrate.js?v=20261125-live1';
 // 立體建築試驗：地圖預設斜一點，才看得出建物高度（全區總覽與分海動畫仍維持原本角度）
 const MAP_3D_TILT=.9;
@@ -161,7 +161,7 @@ function bindPhotoErrors(root=document){root.querySelectorAll('[data-place-photo
 function showDetail(r,atPlace=false){
  stopWalking();keys.clear();const kind=KINDS[r.kind],stamped=save.stamps[r.id],node=nodes.find(n=>n.record.id===r.id),near=node&&distanceTo(node)<interactionRange();
  const fields=[['所在地',r.area+(r.village?'・'+r.village:'')],['地址',r.address],['電話',r.phone],['營業時間',r.hours],['推薦內容',r.special],['陸海判定',mapPosition(r)?(navigation?(navigation.isLand(...Object.values(mapPosition(r)))?'陸地':'海洋／海岸外側，互動點須另有道路'):'資料尚未取得'):'無法定位'],['道路互動點',node?.approach?`${node.approach.roadName}（距原表標記約 ${Math.round(node.positionOffset*WORLD_METRES*Math.cos(r.lat*Math.PI/180))} 公尺）`:'附近沒有已收錄道路，或尚未載入此探索區'],['座標',r.lat!==null&&r.lng!==null?`${r.lat}, ${r.lng}`:'']].filter(x=>x[1]);
- const festival=r.festival&&Object.values(r.festival).some(Boolean)?`<h4>原表元宵紀錄</h4><p>${Object.values(r.festival).filter(Boolean).map(escape).join('<br>')}</p><p class="small-note">以上為原表所載日期與內容，請留意適用年份。</p>`:'';
+ const festival=r.festival&&Object.values(r.festival).some(Boolean)?`<h4>原表元宵紀錄</h4><p>${Object.values(r.festival).filter(Boolean).map(escape).join('<br>')}</p>${(m=>m?`<p><img src="https://lh3.googleusercontent.com/d/${m[1]||m[2]}=w1000" alt="" referrerpolicy="no-referrer" style="max-width:100%;border-radius:8px"></p>`:'')(String(r.festivalDm||'').match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/))}<p class="small-note">以上為原表所載日期與內容，請留意適用年份。</p>`:'';
  $('#detail-body').innerHTML=`<div class="detail-tag"><span class="tag">${kind.label}</span><span class="eyebrow">${stamped?'已收藏 '+escape(stamped):'ISLAND DISCOVERY'}</span></div><h2>${escape(r.name)}</h2>${photoGallery(r)}<p>${escape(r.description||'原表未提供進一步簡介，可查看下方地點資料。')}</p><dl class="detail-fields">${fields.map(([a,b])=>`<dt>${a}</dt><dd>${escape(b)}</dd>`).join('')}</dl>${r.legend?`<h4>地方傳說</h4><p>${escape(r.legend)}</p>`:''}${festival}<div class="detail-actions">${near&&!stamped?'<button class="primary" id="collect">蓋下旅行印章</button>':`<button class="primary" id="navigate">${stamped?'再次造訪':'設為探索地點'}</button>`}${safeURL(r.url)?`<a href="${escape(safeURL(r.url))}" target="_blank" rel="noopener noreferrer">原表地圖 ↗</a>`:''}</div>`;
  bindPhotoErrors($('#detail-body'));
  if($('#collect'))$('#collect').onclick=()=>collect(r);if($('#navigate'))$('#navigate').onclick=()=>navigateTo(r);
