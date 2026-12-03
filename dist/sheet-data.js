@@ -42,7 +42,7 @@ export function buildRecords(csv){
   for(const r of sheetRows(csv.sight))add('sight','景點',r,{name:r.get('景點名稱'),area:r.get('區域(鄉市)'),village:r.get('區域(村里)'),category:r.get('主類別'),description:r.get('簡易說明'),special:r.get('次類別'),phone:'',address:r.get('地址'),hours:'',legend:r.get('傳說')});
   for(const r of sheetRows(csv.food))add('food','美食清單',r,{area:r.get('區域(鄉市)'),village:'',mainCategory:r.get('主類別'),category:r.get('類別'),name:r.get('名稱'),description:r.get('代表餐食／服務'),special:r.get('推薦菜色／行程'),phone:r.get('電話'),address:r.get('地址'),hours:r.get('營業時間'),legend:''});
   for(const r of sheetRows(csv.temple))add('temple','廟宇',r,{name:r.get('廟宇名稱'),area:r.get('區域(鄉市)'),village:r.get('區域(村里)'),category:'廟宇',description:r.get('廟宇史蹟'),special:r.get('主祀'),phone:r.get('電話'),address:r.get('地址'),hours:'',legend:r.get('傳說'),
-    festival:{theme:r.get('元宵主題'),feature:r.get('元宵特色'),dates:r.get('元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)'),hours:r.get('元宵活動時間'),content:r.get('元宵活動內容'),gov:govText(r)},festivalDm:r.get('元宵活動DM')});
+    festival:{theme:r.get('元宵主題'),feature:r.get('元宵特色'),dates:r.get('元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)'),hours:r.get('元宵活動時間'),content:r.get('元宵活動內容'),gov:govText(r)},festivalDm:r.get('元宵活動DM'),govDm:r.get('政府活動DM')});
   return out;
 }
 

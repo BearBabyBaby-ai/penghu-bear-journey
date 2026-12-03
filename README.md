@@ -176,3 +176,4 @@ https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-
 `google-sites/index.html`（約 200KB）：Google 協作平台「全頁嵌入 → 嵌入程式碼」用。遊戲的 HTML、CSS、全部程式碼都內嵌在這一個檔案；資料、道路、相片、角色圖等大型檔案以 `<base>` 從正式網址讀取。由 `node tools/build-google-sites.mjs` 從 `dist/` 產生，**遊戲每次更新後要重新產生並重貼**。嵌在協作平台裡時 GPS、進度保存（與正式網址分開存）是否可用未驗證。
 
 - 2026-11-30：廟宇工作表新增「元宵活動DM」與「政府活動名稱／日期範圍／時間／內容」欄（兩個以上單位用「｜」隔開，順序同參加政府單位活動）；原表元宵紀錄加讀政府活動一行，元宵活動DM 以原表雲端圖片顯示（`dist/sheet-data.js` 的 `govText()`、`dist/game.js`）。
+- 2026-12-03：廟宇工作表新增「政府活動DM」欄（多張用「｜」隔開），原表元宵紀錄在元宵活動DM 下方接著顯示政府活動DM（`dist/sheet-data.js`、`dist/game.js`）。測試「澎湖縣-未來30天潮汐預報」目前原表整張為 #N/A，潮汐預報測試未通過（原表問題，未修改原表）。

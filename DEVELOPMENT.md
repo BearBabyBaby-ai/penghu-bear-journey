@@ -135,3 +135,4 @@ WebGL 收回（第21版）：`webglcontextlost` 時存檔並標記，`webglconte
 測速提醒顯示（第25版）：`showEnforceAlert` 設 `enforce.active`，`trackEnforceAlert()` 每次檢查用 `distanceAhead()` 更新倒數（對不到路用移動距離往下扣，`miss` 達 3 次、還很遠時 6 次才收起；顯示距離不倒退、不跳太快），通過（<-5 公尺）收起，8 秒無更新收起；`enforceBeep()` 同一點 60 秒內只響一次，GPS 剩 100 公尺再響。`checkAlerts` 支援 `routes`（多條前方路線）。`RoadNavigation.lookaheadAll()` 岔路 45° 內都看。`tests/enforcement-sweep.mjs` 複製 game.js 的 GPS 判斷流程逐點模擬，修改時兩邊須同步。
 
 - 2026-11-30：廟宇工作表新增「元宵活動DM」與「政府活動名稱／日期範圍／時間／內容」欄（兩個以上單位用「｜」隔開，順序同參加政府單位活動）；原表元宵紀錄加讀政府活動一行，元宵活動DM 以原表雲端圖片顯示（`dist/sheet-data.js` 的 `govText()`、`dist/game.js`）。
+- 2026-12-03：廟宇工作表新增「政府活動DM」欄（多張用「｜」隔開），原表元宵紀錄在元宵活動DM 下方接著顯示政府活動DM（`dist/sheet-data.js`、`dist/game.js`）。測試「澎湖縣-未來30天潮汐預報」目前原表整張為 #N/A，潮汐預報測試未通過（原表問題，未修改原表）。
