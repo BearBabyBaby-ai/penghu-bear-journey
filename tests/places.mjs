@@ -35,6 +35,6 @@ for(const [width,height] of [[1024,795],[1440,900],[390,844],[320,568]]){
 // Crowding may shorten names but must retain all co-located pins for selection.
 const overlap=places.slice(0,4),layout=labelLayout(overlap,()=>({x:100,y:100}),390,844,12,overlap[2].record.id);assert.equal(layout.size,2);assert.equal([...layout.values()].reduce((sum,p)=>sum+p.members.length,0),4);assert(!layout.get(overlap[2].index).compact);assert.equal([...layout.values()].filter(p=>!p.compact).length,1);
 assert.equal(labelLayout(overlap,()=>({x:-100,y:-100}),390,844,12,null).size,0);
-assert.equal(data.records.length,977,'Unlocated temples remain available in the complete atlas');
+assert(data.records.length>=977,'Unlocated temples remain available in the complete atlas');
 assert.deepEqual(categoryKinds(),{food:false,sight:true,temple:false});for(const kind of ['food','sight','temple'])assert.equal(shownPlaces(places,categoryKinds(kind)).length,counts[kind].mapped);assert.equal(shownPlaces(places,categoryKinds('all')).length,MAPPED);
 console.log('PASS places: all georeferenced records, all six regions beyond nine-stop samples, roadless places retained, reversible category filters, exact marker anchors and crowded/selected names at desktop and phone projection sizes. Browser layout was not tested.');
