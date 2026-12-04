@@ -39,7 +39,7 @@ function stopWalking(){destination=null;route=[];if(mapMode())journey?.cancel();
 function clearTarget(){target=null;destinationKey='';stopWalking();if(gpsNav){gpsNav=null;engine?.setRoute(null);routeRevision=-1}gps.pendingNav=null;gps.navDone=false;$('#destination').hidden=true;document.body.classList.remove('has-target');$$('.place-label').forEach(el=>el.classList.remove('target'))}
 function updatePlaceLayers(){
  const counts=placeCounts(data.records),mapped=Object.values(counts).reduce((s,c)=>s+c.mapped,0),shown=displayedNodes().length;
- for(const [kind,c] of Object.entries(counts))$('#place-kind').querySelector(`[value="${kind}"]`).textContent=`${KINDS[kind].label}（${c.mapped}）`;$('#place-kind').querySelector('[value="all"]').textContent=`全部地點（${mapped}）`;
+ for(const [kind,c] of Object.entries(counts))$('#place-kind').querySelector(`[value="${kind}"]`).textContent=`${KINDS[kind].label}（${c.total}）`;$('#place-kind').querySelector('[value="all"]').textContent=`全部地點（${data.records.length}）`;
  $('#places-summary').textContent=`顯示 ${shown} 個地點 · 數字標記可點開查看`;
  $('#place-layers').hidden=!mapMode();
 }
