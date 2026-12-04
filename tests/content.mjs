@@ -13,9 +13,9 @@ const data=LIVE_DATA;
 const nav=new RoadNavigation(read('dist/geo/penghu-roads-20211217.json'),new Coastline(read('dist/geo/penghu-land-20260407.geojson'))),nodes=mapPlaces(data.records,nav);
 for(const [area,id]of Object.entries(REGION_STARTS)){const spawn=regionalSpawn(nodes,area);assert(nav.isOnRoad(spawn),area);assert.equal(spawn.startRecordId,id)}
 const white=regionalSpawn(nodes,'白沙鄉'),gupo=nodes.find(n=>n.record.name==='姑婆嶼'),geo=worldToGeo(white.x,white.z);
-assert.equal(white.startName,'澎湖水族館');assert.equal(white.component,5);assert.notEqual(white.component,gupo.approach.component);assert(geo.lat>23.64&&geo.lat<23.66&&geo.lng>119.59&&geo.lng<119.62);
-const shuffled=[gupo,...nodes.filter(n=>n!==gupo).reverse()];assert.equal(regionalSpawn(shuffled,'白沙鄉').startRecordId,migrateId('sight-100'),'Never use the first source row as the district start');
-const missingPreferred=nodes.filter(n=>n.record.id!==migrateId('sight-100'));assert.equal(regionalSpawn(missingPreferred,'白沙鄉').component,5,'Fallback stays on the main connected district road component');
+assert.equal(white.startName,'波浪堤坊');assert.equal(white.component,5);assert.notEqual(white.component,gupo.approach.component);assert(geo.lat>23.64&&geo.lat<23.66&&geo.lng>119.59&&geo.lng<119.62);
+const shuffled=[gupo,...nodes.filter(n=>n!==gupo).reverse()];assert.equal(regionalSpawn(shuffled,'白沙鄉').startRecordId,REGION_STARTS['白沙鄉'],'Never use the first source row as the district start');
+const missingPreferred=nodes.filter(n=>n.record.id!==REGION_STARTS['白沙鄉']);assert.equal(regionalSpawn(missingPreferred,'白沙鄉').component,5,'Fallback stays on the main connected district road component');
 assert.equal(regionalSpawn([],'白沙鄉'),null);
 // 照片只來自同一列的圖資欄（原表雲端硬碟檔案），沒有照片就是空的；地圖連結不當照片
 for(const r of data.records){const imgs=placeImages(r);assert(imgs.length<=1);for(const i of imgs){assert(i.src.includes(i.driveFileId));assert.equal(imageSource(i),i.sourceURL)}}

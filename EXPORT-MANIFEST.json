@@ -536,5 +536,8 @@
     "signingKey": "shared with 熊熊綜合系統 (fingerprint B4:D3:...:3A:3A); keystore kept outside repository",
     "assetlinks": "https://bearbabybaby-ai.github.io/.well-known/assetlinks.json lists both apps"
   },
-  "version": "25"
+  "version": "25",
+  "notes": [
+    "2026-12-04：圖資欄多張圖全部帶入；白沙鄉起點改為波浪堤坊（澎湖水族館移至公務單位）"
+  ]
 }

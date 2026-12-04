@@ -15,8 +15,9 @@ const placeOf=o=>o.kind==='food'?o.area:o.village;
 const DRIVE=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?id=)([\w-]{20,})/;
 function photos(raw){
   const value=tx(raw);if(!value)return{images:[],imageLinks:[]};
-  const id=(value.match(DRIVE)||[])[1];
-  if(id)return{images:[{sourceURL:`https://drive.google.com/file/d/${id}/view`,driveFileId:id,src:`https://lh3.googleusercontent.com/d/${id}=w1600`,width:0,height:0}],imageLinks:[]};
+  /* 一格多張圖（用「│」「｜」或換行隔開）：同一列的圖全部帶入 */
+  const ids=[...new Set(value.split(/[│｜|\n]+/).map(v=>(v.match(DRIVE)||[])[1]).filter(Boolean))];
+  if(ids.length)return{images:ids.map(id=>({sourceURL:`https://drive.google.com/file/d/${id}/view`,driveFileId:id,src:`https://lh3.googleusercontent.com/d/${id}=w1600`,width:0,height:0})),imageLinks:[]};
   return{images:[],imageLinks:/^https?:\/\//.test(value)?[value]:[]};
 }
 
