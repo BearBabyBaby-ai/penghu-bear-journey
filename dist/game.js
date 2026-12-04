@@ -650,7 +650,7 @@ async function prepareCoastline(){
 }
 async function init(){
  try{
-  data=await loadSheetData();$('#intro-count').textContent=`${data.records.length} 筆美食、景點與廟宇`;
+  data=await loadSheetData();$('#intro-count').textContent=`${data.records.length} 筆美食、景點、廟宇、店家與公務單位`;
   let raw={};try{raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')}catch{saveAvailable=false}save=cleanSave(migrateSave(raw),data.records);
   engine=new Engine($('#world'));engine.configureMap(MAP);engine.tiles=new TileMap(engine,s=>{$('#tile-state').textContent=s;$('.geo-status').classList.toggle('has-map-error',s.includes('未載入'))});engine.zoom=44;loadBuildings(engine).then(b=>{if(b&&engine)engine.buildings=b});
   $('#region').innerHTML=AREAS.map(a=>`<option value="${a}">${a}</option>`).join('');bindControls();setRegion(save.area);
