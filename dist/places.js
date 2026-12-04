@@ -6,7 +6,7 @@ export function mapPlaces(records,navigation){
  return locateTour(records.filter(r=>mapPosition(r)).map((record,index)=>({record,index})),'',navigation);
 }
 export function placeCounts(records){
- return Object.fromEntries(['food','sight','temple'].map(kind=>{const list=records.filter(r=>r.kind===kind);return[kind,{total:list.length,mapped:list.filter(r=>mapPosition(r)).length}]}));
+ return Object.fromEntries(['food','sight','temple','shop','gov'].map(kind=>{const list=records.filter(r=>r.kind===kind);return[kind,{total:list.length,mapped:list.filter(r=>mapPosition(r)).length}]}));
 }
 // Explicit familiar starts, never the first spreadsheet row (which may be an
 // offshore island). Other records and their real coordinates remain unchanged.
@@ -18,7 +18,7 @@ export function regionalSpawn(nodes,area){
  return chosen?{...chosen.approach,facing:0,startRecordId:chosen.record.id,startName:chosen.record.name}:null;
 }
 export function shownPlaces(nodes,enabled){return nodes.filter(n=>enabled[n.record.kind]!==false)}
-export function categoryKinds(kind='sight'){return Object.fromEntries(['food','sight','temple'].map(k=>[k,kind==='all'||kind===k]))}
+export function categoryKinds(kind='sight'){return Object.fromEntries(['food','sight','temple','shop','gov'].map(k=>[k,kind==='all'||kind===k]))}
 export const MAP_MARKER_LABEL_Y=1.48;
 // Keep every in-view map pin; shorten crowded labels to a category pin instead
 // of removing the underlying place or moving its geographic coordinate.

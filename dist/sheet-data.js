@@ -3,7 +3,7 @@
 // 試算表調整列的順序也不會影響集章；改了村里或名稱就視為新的地點。
 
 export const BOOK='1LOr4_3ugTHvTIi4UIfgVz2atVFh2K32zh7YKrrHxTwk';
-export const SHEETS={food:['美食清單',1582663006],sight:['景點',2085392869],temple:['廟宇',2137991614],sea:['奎壁山摩西分海',1122135459],forecast:['澎湖縣-未來30天潮汐預報',776158339]};
+export const SHEETS={food:['美食清單',1582663006],sight:['景點',2085392869],temple:['廟宇',2137991614],shop:['其他店家',1777099957],gov:['公務單位',777030],sea:['奎壁山摩西分海',1122135459],forecast:['澎湖縣-未來30天潮汐預報',776158339]};
 
 const tx=v=>String(v??'').trim();
 const num=v=>{const s=tx(v).replace(/,/g,'');if(!s)return null;const n=Number(s);return Number.isFinite(n)?n:null};
@@ -44,6 +44,9 @@ export function buildRecords(csv){
   for(const r of sheetRows(csv.food))add('food','美食清單',r,{area:r.get('區域(鄉市)'),village:'',mainCategory:r.get('主類別'),category:r.get('類別'),name:r.get('名稱'),description:r.get('代表餐食／服務'),special:r.get('推薦菜色／行程'),phone:r.get('電話'),address:r.get('地址'),hours:r.get('營業時間'),legend:''});
   for(const r of sheetRows(csv.temple))add('temple','廟宇',r,{name:r.get('廟宇名稱'),area:r.get('區域(鄉市)'),village:r.get('區域(村里)'),category:'廟宇',description:r.get('廟宇史蹟'),special:r.get('主祀'),phone:r.get('電話'),address:r.get('地址'),hours:'',legend:r.get('傳說'),
     festival:{theme:r.get('元宵主題'),feature:r.get('元宵特色'),dates:r.get('元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)'),hours:r.get('元宵活動時間'),content:r.get('元宵活動內容'),gov:govText(r)},festivalDm:r.get('元宵活動DM'),govDm:r.get('政府活動DM')});
+  /* 其他店家、公務單位（2026-12-04 使用者要求地圖納入） */
+  for(const r of sheetRows(csv.shop||''))add('shop','其他店家',r,{name:r.get('名稱'),area:r.get('區域(鄉市)'),village:r.get('區域(村里)'),category:r.get('類別'),description:'',special:'',phone:r.get('電話'),address:r.get('地址'),hours:r.get('營業時間'),legend:''});
+  for(const r of sheetRows(csv.gov||''))add('gov','公務單位',r,{name:r.get('名稱'),area:r.get('區域(鄉市)'),village:r.get('區域(村里)'),category:r.get('主類別'),description:r.get('簡易說明'),special:r.get('次類別'),phone:r.get('電話'),address:r.get('地址'),hours:r.get('服務時間'),legend:r.get('傳說')});
   return out;
 }
 

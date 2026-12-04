@@ -10,11 +10,11 @@ import {TileMap} from '../dist/tiles.js';
 import {data as LIVE_DATA,enforcement as LIVE_ENF} from './live.mjs';
 import {migrateId} from '../dist/id-migrate.js';
 const data=LIVE_DATA;
-assert.deepEqual(data.meta.sheets,['美食清單','景點','廟宇','奎壁山摩西分海','澎湖縣-未來30天潮汐預報']);
+assert.deepEqual(data.meta.sheets,['美食清單','景點','廟宇','其他店家','公務單位','奎壁山摩西分海','澎湖縣-未來30天潮汐預報']);
 // 資料直接讀原表：筆數依原表，只檢查結構與編號唯一
 assert.equal(new Set(data.records.map(x=>x.id)).size,data.records.length);
 const kindCount=Object.fromEntries(Object.keys(KINDS).map(k=>[k,data.records.filter(r=>r.kind===k).length]));assert(kindCount.food>500&&kindCount.sight>150&&kindCount.temple>150,JSON.stringify(kindCount));
-assert(data.records.every(r=>r.sheet===({food:'美食清單',sight:'景點',temple:'廟宇'})[r.kind]&&/^(food|sight|temple)-h[0-9a-f]{8}(-\d+)?$/.test(r.id)));
+assert(data.records.every(r=>r.sheet===({food:'美食清單',sight:'景點',temple:'廟宇',shop:'其他店家',gov:'公務單位'})[r.kind]&&/^(food|sight|temple|shop|gov)-h[0-9a-f]{8}(-\d+)?$/.test(r.id)));
 assert(Object.hasOwn(KINDS,'food'));
 assert(data.records.every(r=>r.name&&r.row>=2&&data.meta.sheets.includes(r.sheet)));
 for(const area of AREAS){

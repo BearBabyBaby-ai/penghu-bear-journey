@@ -1,4 +1,4 @@
-export const KINDS={food:{label:'美食',symbol:'食',color:'#c78861'},sight:{label:'景點',symbol:'景',color:'#6c9d91'},temple:{label:'廟宇',symbol:'廟',color:'#b19463'}};
+export const KINDS={food:{label:'美食',symbol:'食',color:'#c78861'},sight:{label:'景點',symbol:'景',color:'#6c9d91'},temple:{label:'廟宇',symbol:'廟',color:'#b19463'},shop:{label:'其他店家',symbol:'店',color:'#7f9a62'},gov:{label:'公務單位',symbol:'公',color:'#7a8596'}};
 export const AREAS=['馬公市','湖西鄉','白沙鄉','西嶼鄉','七美鄉','望安鄉'];
 export const SPOTS=[[-12,7],[-7,11],[4,11],[12,5],[15,-2],[9,-9],[0,-11],[-9,-8],[-15,-1]];
 const preferred=['山水沙灘','觀音亭親水遊憩區','奎壁山摩西分海','波浪堤坊','澎湖跨海大橋','二崁古厝群','池東大菓葉玄武岩','漁翁島燈塔(西嶼燈塔)','雙心石滬','天后宮','風櫃聽濤'];

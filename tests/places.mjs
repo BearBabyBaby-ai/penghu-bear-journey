@@ -12,17 +12,17 @@ const read=file=>JSON.parse(fs.readFileSync(new URL('../dist/'+file,import.meta.
 const data=LIVE_DATA,nav=new RoadNavigation(read('geo/penghu-roads-20211217.json'),new Coastline(read('geo/penghu-land-20260407.geojson')));
 const places=mapPlaces(data.records,nav),withoutRoads=mapPlaces(data.records,null),counts=placeCounts(data.records);
 const MAPPED=data.records.filter(r=>mapPosition(r)).length;
-for(const k of ['food','sight','temple'])assert.deepEqual(counts[k],{total:data.records.filter(r=>r.kind===k).length,mapped:data.records.filter(r=>r.kind===k&&mapPosition(r)).length});
+for(const k of ['food','sight','temple','shop','gov'])assert.deepEqual(counts[k],{total:data.records.filter(r=>r.kind===k).length,mapped:data.records.filter(r=>r.kind===k&&mapPosition(r)).length});
 assert.equal(places.length,MAPPED);assert.equal(withoutRoads.length,MAPPED,'Place display must not wait for road data');
 assert.equal(new Set(places.map(n=>n.record.id)).size,MAPPED);
 assert(places.filter(n=>!n.approach).length<MAPPED*.05,'Missing roads must not hide source places');
 for(const area of AREAS){const list=places.filter(n=>n.record.area===area);assert(list.length>9,area+' must include places beyond the nine-stop sample');assert(mapSpawn(list));const oldIds=new Set(makeTour(data.records,area).map(n=>n.record.id));assert(list.some(n=>!oldIds.has(n.record.id)))}
 for(const n of places)assert.deepEqual({x:n.x,z:n.z},mapPosition(n.record));
-assert.equal(shownPlaces(places,{food:true,sight:true,temple:true}).length,MAPPED);
-assert.equal(shownPlaces(places,{food:false,sight:false,temple:true}).length,counts.temple.mapped);
-assert.equal(shownPlaces(places,{food:false,sight:true,temple:false}).length,counts.sight.mapped);
-assert.equal(shownPlaces(places,{food:false,sight:false,temple:false}).length,0);
-assert.equal(shownPlaces(places,{food:true,sight:true,temple:true}).length,MAPPED,'Toggling a category must not mutate its source');
+assert.equal(shownPlaces(places,{food:true,sight:true,temple:true,shop:true,gov:true}).length,MAPPED);
+assert.equal(shownPlaces(places,{food:false,sight:false,temple:true,shop:false,gov:false}).length,counts.temple.mapped);
+assert.equal(shownPlaces(places,{food:false,sight:true,temple:false,shop:false,gov:false}).length,counts.sight.mapped);
+assert.equal(shownPlaces(places,{food:false,sight:false,temple:false,shop:false,gov:false}).length,0);
+assert.equal(shownPlaces(places,{food:true,sight:true,temple:true,shop:true,gov:true}).length,MAPPED,'Toggling a category must not mutate its source');
 // CPU projection check at real desktop/phone viewport sizes; no browser is used.
 const gl=new Proxy({}, {get:(t,k)=>k==='getShaderParameter'||k==='getProgramParameter'?()=>true:k==='getAttribLocation'?()=>0:k==='getUniformLocation'?(_,name)=>name:k.startsWith('create')?()=>({}):k.toUpperCase()===k?1:()=>{}});
 globalThis.window={devicePixelRatio:1};
@@ -36,5 +36,5 @@ for(const [width,height] of [[1024,795],[1440,900],[390,844],[320,568]]){
 const overlap=places.slice(0,4),layout=labelLayout(overlap,()=>({x:100,y:100}),390,844,12,overlap[2].record.id);assert.equal(layout.size,2);assert.equal([...layout.values()].reduce((sum,p)=>sum+p.members.length,0),4);assert(!layout.get(overlap[2].index).compact);assert.equal([...layout.values()].filter(p=>!p.compact).length,1);
 assert.equal(labelLayout(overlap,()=>({x:-100,y:-100}),390,844,12,null).size,0);
 assert(data.records.some(r=>r.kind==='temple'&&(r.lat==null||r.lng==null)),'Unlocated temples remain available in the complete atlas');
-assert.deepEqual(categoryKinds(),{food:false,sight:true,temple:false});for(const kind of ['food','sight','temple'])assert.equal(shownPlaces(places,categoryKinds(kind)).length,counts[kind].mapped);assert.equal(shownPlaces(places,categoryKinds('all')).length,MAPPED);
+assert.deepEqual(categoryKinds(),{food:false,sight:true,temple:false,shop:false,gov:false});for(const kind of ['food','sight','temple'])assert.equal(shownPlaces(places,categoryKinds(kind)).length,counts[kind].mapped);assert.equal(shownPlaces(places,categoryKinds('all')).length,MAPPED);
 console.log('PASS places: all georeferenced records, all six regions beyond nine-stop samples, roadless places retained, reversible category filters, exact marker anchors and crowded/selected names at desktop and phone projection sizes. Browser layout was not tested.');

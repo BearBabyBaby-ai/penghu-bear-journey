@@ -1,17 +1,17 @@
 import {Engine,Geometry,buildWorld,buildMapMarkers,movePlayer,insideIsland,clamp} from './engine.js?v=20261025-3d1';
-import {KINDS,AREAS,makeTour,filterRecords,interpolateTide,cleanSave,minute} from './model.js?v=20261015-travel8';
+import {KINDS,AREAS,makeTour,filterRecords,interpolateTide,cleanSave,minute} from './model.js?v=20261204-kinds';
 import {MAP,mapPosition,worldToGeo,LAYERS,WORLD_METRES} from './map.js?v=20261015-travel8';
 import {RoadNavigation,loadRoads} from './roads.js?v=20261026-enf4';
 import {Coastline,loadTerrain} from './coastline.js?v=20261015-travel8';
 import {TileMap} from './tiles.js?v=20261015-travel8';
-import {mapPlaces,placeCounts,shownPlaces,categoryKinds,labelLayout,regionalSpawn,REGION_STARTS,MAP_MARKER_LABEL_Y} from './places.js?v=20261125-live1';
+import {mapPlaces,placeCounts,shownPlaces,categoryKinds,labelLayout,regionalSpawn,REGION_STARTS,MAP_MARKER_LABEL_Y} from './places.js?v=20261204-kinds';
 import {placeImages,imageSource} from './media.js?v=20261125-live1';
 import {TravelPlanner,Journey,loadFerries} from './travel.js?v=20261026-enf2';
-import {askPlaces} from './ask.js?v=20261125-live1';
+import {askPlaces} from './ask.js?v=20261204-kinds';
 import {loadFerrySheet} from './ferry-sheet.js?v=20261016-sheet1';
 import {loadBuildings} from './buildings.js?v=20261025-3d1';
 import {GpsNav} from './gpsnav.js?v=20261026-enf4';
-import {loadSheetData} from './sheet-data.js?v=20261203-govdm';
+import {loadSheetData} from './sheet-data.js?v=20261204-kinds';
 import {migrateId,migrateSave} from './id-migrate.js?v=20261125-live1';
 // 立體建築試驗：地圖預設斜一點，才看得出建物高度（全區總覽與分海動畫仍維持原本角度）
 const MAP_3D_TILT=.9;
