@@ -40,7 +40,7 @@ assert.deepEqual(categoryKinds(),{food:false,sight:true,temple:false,shop:false,
 console.log('PASS places: all georeferenced records, all six regions beyond nine-stop samples, roadless places retained, reversible category filters, exact marker anchors and crowded/selected names at desktop and phone projection sizes. Browser layout was not tested.');
 
 const realPhoto={src:'https://lh3.googleusercontent.com/d/abcdefghijklmnopqrst=w1600'};
-for(const area of Object.keys(REGION_STARTS)){
+for(const area of AREAS){
   for(const [width,height] of [[1366,800],[393,760],[360,640]]){
     const view=scenicView(area,width,height);
     assert(view&&Number.isFinite(view.point.x)&&Number.isFinite(view.point.z)&&view.zoom>0,area);
