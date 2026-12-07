@@ -6,6 +6,7 @@ import {mapPosition,MAP,mapSpawn} from '../dist/map.js';
 import {RoadNavigation} from '../dist/roads.js';
 import {Coastline} from '../dist/coastline.js';
 import {Engine,Geometry} from '../dist/engine.js';
+import {scenicImage,scenicView,placeScenicCards} from '../dist/scenic-map.js';
 import {data as LIVE_DATA,enforcement as LIVE_ENF} from './live.mjs';
 import {migrateId} from '../dist/id-migrate.js';
 const read=file=>JSON.parse(fs.readFileSync(new URL('../dist/'+file,import.meta.url)));
