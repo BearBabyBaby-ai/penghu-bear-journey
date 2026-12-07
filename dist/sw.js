@@ -7,7 +7,7 @@
    ・地圖圖磚（其他網站）：照常連網，不離線打包
    只有更換圖示或 manifest.json 時，才需要把下面的 VERSION 改一個新名稱
    ===================================================================== */
-const VERSION = 'penghu-bear-2026-11-25-v3';
+const VERSION = 'penghu-bear-2026-12-07-v26';
 const SHELL_CACHE = `shell-${VERSION}`;
 const MEDIA_CACHE = 'media';
 const SHELL = ['./', './index.html', './manifest.json', './style.css', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './assets/bearbao.png'];
@@ -54,6 +54,8 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return; /* 圖磚等外部資源照常連網 */
   if (request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
     event.respondWith(networkFirst(request, './index.html', true));
+  } else if (/\/assets\/scenic-v26\//.test(url.pathname)) {
+    return;
   } else if (/\/(assets|icons)\//.test(url.pathname)) {
     event.respondWith(cacheFirst(request));
   } else {

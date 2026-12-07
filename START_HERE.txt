@@ -1,4 +1,5 @@
-熊熊澎湖之旅｜第25版 Claude／Gemini接手入口
+熊熊澎湖之旅｜第26版 Claude／Gemini接手入口
+2026/12/07 第26版：全澎湖六鄉市使用立體等角導覽底圖與賽璐珞配色建築。非展館景點按可用空間將圖資和名稱一起外拉，以引線接回原表座標。地圖工具新增「鄉市導覽」，只切換鏡頭。七美五處使用保留海水或岩岸的地圖專用圖示，其他景點和相簿沿用原表圖資。
 
 先讀CLAUDE.md（核心限制），再讀HANDOFF_CLAUDE_GEMINI.md、README.md與DEVELOPMENT.md。
 Node.js 24：npm run check。發布目錄dist/，GitHub主分支main。

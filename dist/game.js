@@ -1,4 +1,4 @@
-import {Engine,Geometry,buildWorld,buildMapMarkers,movePlayer,insideIsland,clamp} from './engine.js?v=20261025-3d1';
+import {Engine,Geometry,buildWorld,buildMapMarkers,movePlayer,insideIsland,clamp} from './engine.js?v=20261207-v26';
 import {KINDS,AREAS,makeTour,filterRecords,interpolateTide,cleanSave,minute} from './model.js?v=20261204-kinds';
 import {MAP,mapPosition,worldToGeo,LAYERS,WORLD_METRES} from './map.js?v=20261015-travel8';
 import {RoadNavigation,loadRoads} from './roads.js?v=20261026-enf4';
@@ -9,12 +9,13 @@ import {placeImages,imageSource} from './media.js?v=20261125-live1';
 import {TravelPlanner,Journey,loadFerries} from './travel.js?v=20261026-enf2';
 import {askPlaces} from './ask.js?v=20261204-kinds';
 import {loadFerrySheet} from './ferry-sheet.js?v=20261016-sheet1';
-import {loadBuildings} from './buildings.js?v=20261025-3d1';
+import {loadBuildings} from './buildings.js?v=20261207-v26';
 import {GpsNav} from './gpsnav.js?v=20261026-enf4';
 import {loadSheetData} from './sheet-data.js?v=20261204-kinds';
 import {migrateId,migrateSave} from './id-migrate.js?v=20261125-live1';
-// 立體建築試驗：地圖預設斜一點，才看得出建物高度（全區總覽與分海動畫仍維持原本角度）
-const MAP_3D_TILT=.9;
+import {scenicView,scenicImage,ScenicAnnotations} from './scenic-map.js?v=20261207-v26';
+// 立體建築：地圖預設斜一點，才看得出建物高度（全區總覽與分海動畫仍維持原本角度）
+const MAP_3D_TILT=.86,SCENIC_ANGLE=.17;
 // 熊寶大小不隨視角改變：一律換算成原本地圖視角（1.12）時的大小，騎車／搭船熊寶跟著原始熊寶等比
 const BEAR_REF_TILT=1.12,BEAR_TILT_FIX=()=>Math.cos(BEAR_REF_TILT)/Math.max(.2,Math.cos(engine.tilt));
 import {loadEnforcement,groupPoints,checkAlerts,alertText,alongRoute,distanceAhead} from './enforcement.js?v=20261125-live1';
@@ -27,7 +28,7 @@ let data,engine,navigation,nodes=[],route=[],save,player={x:0,z:6,facing:0},star
 let destinationKey='';
 const enabledKinds=categoryKinds();
 let journey=null,mapReady=false,mapReturn=null,lastRoadPoint=null,routeRevision=-1,persistElapsed=0;
-let inspectPoint=null;
+let inspectPoint=null,scenicAnnotations;
 const displayedNodes=()=>{if(!mapMode())return nodes;const shown=shownPlaces(nodes,enabledKinds);return target&&!shown.includes(target)?[...shown,target]:shown};
 const areaNodes=()=>nodes.filter(n=>n.record.area===$('#region').value);
 const regionSpawn=()=>regionalSpawn(nodes,$('#region').value);
@@ -91,6 +92,8 @@ function setRegion(area,record=null,mode='map'){
  if(!mapped&&record&&!nodes.some(n=>n.record.id===record.id)){const slot=nodes.find(n=>n.record.kind===record.kind)||nodes[0];slot.record=record}
  engine.mapVisible=mapped;destination=null;route=[];
  if(mapped){
+  for(const n of nodes)n.photo=scenicImage(n.record,placeImages(n.record));
+  scenicAnnotations?.clear();
   player=previous;
   if(!mapReady){
    const pos=save.position,valid=Number.isInteger(pos?.edge)&&navigation?.edges[pos.edge]&&Number.isFinite(pos.t)&&pos.t>=0&&pos.t<=1;
@@ -101,7 +104,7 @@ function setRegion(area,record=null,mode='map'){
  }else player={x:0,z:6,facing:0};
  target=record?nodes.find(n=>n.record.id===record.id):mapped?nodes.find(n=>n.record.id===(returning?.targetId||journey?.meta.recordId))||null:null;
  engine.setWorld(mapped?buildMapMarkers(displayedNodes()):buildWorld(nodes,area));
- engine.angle=mapped?0:.65;engine.tilt=mapped?MAP_3D_TILT:.78;engine.focus=[player.x,0,player.z];if(started){mapOverview=false;engine.zoom=innerWidth<700?10:12}
+ engine.angle=mapped?(engine.scenic?SCENIC_ANGLE:0):.65;engine.tilt=mapped?MAP_3D_TILT:.78;engine.focus=[player.x,0,player.z];if(started){mapOverview=false;engine.zoom=innerWidth<700?10:12}
  $('#labels').innerHTML=nodes.map(n=>`<button class="place-label" id="label-${n.index}" data-node="${n.index}" style="--tag:${KINDS[n.record.kind].color}" title="${escape(KINDS[n.record.kind].label+' · '+n.record.name)}" aria-label="選取${escape(n.record.name)}" hidden><span class="dot">${KINDS[n.record.kind].symbol}</span><span class="place-name">${escape(n.record.name)}</span></button>`).join('');
  $$('.place-label').forEach(el=>{const n=nodes[Number(el.dataset.node)];n.label=el;el.addEventListener('click',()=>{start();selectMapPlace(n)})});
  $('#scene-label').textContent=observingSea?'奎壁山 · 分海觀察示意':`${area} · 道路與港口探索`;
@@ -251,7 +254,7 @@ function enterTideView(){
  tideView=true;tidePlaying=true;document.body.classList.add('tide-mode');$('#tide-bar').hidden=false;mapOverview=false;inspectPoint={x:mid.x,z:mid.z};engine.angle=0;engine.tilt=1.12;engine.zoom=innerWidth<700?8:9;
  updateTideBar();toast(`奎壁山摩西分海：自動播放 ${tideDate} 一天的潮汐（約 12 秒），退潮時步道露出。可拖曳下方時間或暫停，按「返回地圖」回到熊寶身邊。`);
 }
-function exitTideView(){tideView=false;tidePlaying=false;document.body.classList.remove('tide-mode');$('#tide-bar').hidden=true;inspectPoint=null;engine.zoom=innerWidth<700?10:12;engine.tilt=MAP_3D_TILT;toast('已返回地圖，熊寶在原來的位置。')}
+function exitTideView(){tideView=false;tidePlaying=false;document.body.classList.remove('tide-mode');$('#tide-bar').hidden=true;inspectPoint=null;engine.zoom=innerWidth<700?10:12;engine.tilt=MAP_3D_TILT;engine.angle=engine.scenic?SCENIC_ANGLE:0;toast('已返回地圖，熊寶在原來的位置。')}
 /* 步道露出比例：原表潮高 -10 以下開始露出，-80 以下全露（由兩岸往中間） */
 function drawTidePath(g){
  if(!tideView||!mapMode())return;const day=data.seaDays[tideDate]||Object.values(data.seaDays)[0],h=day?interpolateTide(day.events,simMinute):null;if(h===null)return;
@@ -322,7 +325,10 @@ function frame(now){
   boatBear.style.setProperty('--flip',spriteFlip);rideBear.style.setProperty('--flip',spriteFlip)}
  spritePrev={x:player.x,z:player.z};
  placeGpsMarker();placeEnforceMarkers();
- const layout=labelLayout(displayedNodes(),p=>engine.project(p),innerWidth,innerHeight,mapMode()?engine.zoom:10,target?.record.id,mapMode()?MAP_MARKER_LABEL_Y:2);
+ const visibleNodes=displayedNodes();
+ const lifted=scenicAnnotations?.update(engine,navigation?.coast,visibleNodes,target?.record.id,
+  started&&mapMode()&&engine.scenic&&!tideView&&!currentPanel&&!mapOverview&&engine.zoom<=65,now)??new Set();
+ const layout=labelLayout(visibleNodes.filter(n=>!lifted.has(n.index)),p=>engine.project(p),innerWidth,innerHeight,mapMode()?engine.zoom:10,target?.record.id,mapMode()?MAP_MARKER_LABEL_Y:2);
  for(const n of nodes){const p=layout.get(n.index),el=n.label;if(!el)continue;el.hidden=!p;if(!p)continue;n.cluster=p.members||[n];const count=n.cluster.length,dot=el.querySelector('.dot'),text=count>1?String(count):KINDS[n.record.kind].symbol;if(dot.textContent!==text)dot.textContent=text;el.classList.toggle('cluster',count>1);el.setAttribute('aria-label',count>1?`查看此處 ${count} 個地點`:`選取${n.record.name}`);el.style.left=p.x+'px';el.style.top=p.y+'px';el.classList.toggle('compact',p.compact);el.style.zIndex=p.selected?'3000':String(100+Math.round(p.y));}
  const compass=$('.compass svg');compass.style.transform=`rotate(${-engine.angle*180/Math.PI}deg)`;
  if(Math.floor(elapsed*4)!==Math.floor((elapsed-dt)*4)){
@@ -340,6 +346,13 @@ function bindControls(){
  $$('.dialog-close').forEach(b=>b.onclick=()=>b.closest('dialog').close());$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
  $('#close-panel').onclick=closePanel;$$('[data-panel]').forEach(b=>b.onclick=()=>openPanel(b.dataset.panel));
  $('#region').onchange=e=>navigateRegion(e.target.value);
+ $('#region-overview').onclick=()=>{
+  closeMapMenu();if(tideView)exitTideView();returnToMap();start();
+  const view=scenicView($('#region').value,innerWidth,innerHeight);
+  if(!view)return;
+  inspectPoint=view.point;mapOverview=false;
+  engine.tilt=MAP_3D_TILT;engine.angle=engine.scenic?SCENIC_ANGLE:0;engine.zoom=view.zoom;
+ };
  $('#tide-bar-range').oninput=e=>{tidePlaying=false;simMinute=Number(e.target.value);updateTideBar()};$('#tide-play').onclick=()=>{tidePlaying=!tidePlaying;updateTideBar()};$('#tide-exit').onclick=exitTideView;
  $('#gps-toggle').onclick=()=>{closeMapMenu();toggleGps()};$('#gps-chip').onclick=gpsRecenter;
  $('#map-more').onclick=e=>{e.stopPropagation();const open=!$('#map-tools').classList.contains('open');$('#map-tools').classList.toggle('open',open);$('#map-more').setAttribute('aria-expanded',String(open))};
@@ -354,7 +367,7 @@ function bindControls(){
  $('#world').addEventListener('wheel',e=>{e.preventDefault();mapOverview=false;engine.zoom=clamp(engine.zoom+e.deltaY*.025,3,mapMode()?650:39)},{passive:false});
  /* 手機：兩指縮放地圖（單指拖曳、點選道路維持原本行為） */
  const touches=new Map();let pinch=null;const pinchSpan=()=>{const [a,b]=[...touches.values()];return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
- const onMap=t=>t===$('#world')||!!t?.closest?.('#labels');
+ const onMap=t=>t===$('#world')||!!t?.closest?.('#labels,#scenic-annotations');
  window.addEventListener('pointerdown',e=>{if(currentPanel||e.pointerType!=='touch'||!onMap(e.target))return;touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touches.size===2){drag=null;pinch={span:pinchSpan(),zoom:engine.zoom}}});
  window.addEventListener('pointermove',e=>{if(!touches.has(e.pointerId))return;touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&touches.size>=2){mapOverview=false;engine.zoom=clamp(pinch.zoom*pinch.span/pinchSpan(),3,mapMode()?650:39)}});
  const endTouch=e=>{touches.delete(e.pointerId);if(touches.size<2)pinch=null;if(touches.size)drag=null};window.addEventListener('pointerup',endTouch);window.addEventListener('pointercancel',endTouch);
@@ -654,7 +667,17 @@ async function init(){
   let raw={};try{raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')}catch{saveAvailable=false}save=cleanSave(migrateSave(raw),data.records);
   engine=new Engine($('#world'));engine.configureMap(MAP);engine.tiles=new TileMap(engine,s=>{$('#tile-state').textContent=s;$('.geo-status').classList.toggle('has-map-error',s.includes('未載入'))});engine.zoom=44;loadBuildings(engine).then(b=>{if(b&&engine)engine.buildings=b});
   $('#region').innerHTML=AREAS.map(a=>`<option value="${a}">${a}</option>`).join('');bindControls();setRegion(save.area);
-  $('#map-layer').onchange=e=>{engine.tiles.setLayer(e.target.value);$('#layer-credit').textContent=LAYERS[e.target.value].credit;$('#layer-credit').href=LAYERS[e.target.value].href};
+  scenicAnnotations=new ScenicAnnotations($('#scenic-annotations'),$('#world'),index=>{
+   const n=nodes[index];if(n){start();setTarget(n);}
+  });
+  $('#map-layer').onchange=e=>{
+   const scenic=e.target.value==='scenic';engine.setScenic(scenic);
+   const layer=LAYERS[scenic?'nlsc':e.target.value];
+   if(!scenic)engine.tiles.setLayer(e.target.value);
+   if(scenic){$('#tile-state').textContent='';$('.geo-status').classList.remove('has-map-error');}
+   $('#layer-credit').hidden=scenic;
+   $('#layer-credit').textContent=layer.credit;$('#layer-credit').href=layer.href;
+  };
   $('#coast-retry').onclick=()=>{engine.tiles.retry();prepareCoastline()};$('#map-retry').onclick=()=>engine.tiles.retry();
   $('#north-liao').onclick=()=>navigateTo(data.records.find(r=>r.id===migrateId('temple-76')));
   const sea=data.seaDays[tideDate]||Object.values(data.seaDays)[0];updateSimulation(sea);

@@ -1,7 +1,7 @@
 {
   "project": "熊熊澎湖之旅",
   "exportedAt": "2026-12-03T10:30:00+08:00",
-  "siteVersion": 14,
+  "siteVersion": 26,
   "deploymentDirectory": "dist",
   "recordCount": "依原表即時讀取",
   "mappedRecordCount": "依原表即時讀取",
@@ -9,7 +9,9 @@
   "photoCount": "依原表即時讀取",
   "baishaStart": "澎湖水族館（白沙本島）",
   "runtimeFilesMatchPublishedSource": false,
+  "scenicMap": "六鄉市立體等角底圖、建築和景點外拉；相簿直讀原表；七美五枚地圖圖示位於 dist/assets/scenic-v26/",
   "checks": [
+    "第26版－新增六鄉市導覽選點、圖資外拉及手機防遮擋檢查",
     "2026-12-03 政府活動DM：npm run check 在 Node.js 22 執行，潮汐預報測試未通過（原表「澎湖縣-未來30天潮汐預報」整張 #N/A，與本次改動無關），其餘未受影響；畫面未在實機驗證",
     "npm run check: six suites PASS on Node.js 22.22.0 (Node 24 not available in this environment)",
     "Headless Chromium screenshots: desktop 1366x800 unchanged vs v12; phone 393x760, 360x640, 393x850 without overlapping controls",

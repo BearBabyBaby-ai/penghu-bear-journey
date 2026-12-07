@@ -317,3 +317,15 @@ button,select,a,#touch-action{touch-action:manipulation}.place-label,#joystick,#
 /* 2026-10-26 第22版：桌機的問熊寶結果／地區資訊改放左側（不蓋住地圖工具列）；底圖狀態移到縮放鈕左側（不蓋住＋） */
 @media(min-width:1101px){.ask-results{top:96px;left:34px;transform:none;width:min(400px,32vw);max-height:calc(100dvh - 296px)}}
 @media(min-width:1101px){.geo-status,.geo-status.ready{right:104px}}
+
+/* 立體導覽的圖資與名稱使用同一按鈕，細線連回原始地點。 */
+#scenic-annotations{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+#scenic-annotations svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#scenic-annotations path{fill:none;stroke:#395f57;stroke-width:1.15;stroke-linejoin:round}
+#scenic-annotations circle{fill:#577e6f;stroke:#ffffeb;stroke-width:1}
+.scenic-callout{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:3px;padding:1px;border:0;border-radius:12px;background:transparent;color:#345044;pointer-events:auto;touch-action:manipulation}
+.scenic-callout span{max-width:100%;white-space:normal;padding:4px 8px;border:1px solid #eee6cf;border-radius:14px;background:#fff8e8;font-size:11px;line-height:1.2;text-align:center}
+.scenic-callout.target span{border-color:#ad7257;color:#76513f;background:#fff1d5}
+.scenic-art{display:block;width:100%;height:54px;object-fit:contain;pointer-events:none;user-select:none}
+.scenic-photo{object-fit:cover;border-radius:16px;mask-image:radial-gradient(ellipse at center,#000 58%,#000a 78%,transparent 100%)}
+@media(max-width:699px){.scenic-art{height:46px}.scenic-callout span{font-size:10px}.map-extra #region-overview{white-space:nowrap}}

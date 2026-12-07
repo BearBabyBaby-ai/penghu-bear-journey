@@ -38,3 +38,27 @@ assert.equal(labelLayout(overlap,()=>({x:-100,y:-100}),390,844,12,null).size,0);
 assert(data.records.some(r=>r.kind==='temple'&&(r.lat==null||r.lng==null)),'Unlocated temples remain available in the complete atlas');
 assert.deepEqual(categoryKinds(),{food:false,sight:true,temple:false,shop:false,gov:false});for(const kind of ['food','sight','temple'])assert.equal(shownPlaces(places,categoryKinds(kind)).length,counts[kind].mapped);assert.equal(shownPlaces(places,categoryKinds('all')).length,MAPPED);
 console.log('PASS places: all georeferenced records, all six regions beyond nine-stop samples, roadless places retained, reversible category filters, exact marker anchors and crowded/selected names at desktop and phone projection sizes. Browser layout was not tested.');
+
+const realPhoto={src:'https://lh3.googleusercontent.com/d/abcdefghijklmnopqrst=w1600'};
+for(const area of Object.keys(REGION_STARTS)){
+  for(const [width,height] of [[1366,800],[393,760],[360,640]]){
+    const view=scenicView(area,width,height);
+    assert(view&&Number.isFinite(view.point.x)&&Number.isFinite(view.point.z)&&view.zoom>0,area);
+  }
+  assert.equal(scenicImage({area,kind:'sight',name:'海岸'},[realPhoto]).src,
+    realPhoto.src.replace('w1600','w320'),area);
+}
+assert.equal(scenicImage({area:'七美鄉',kind:'sight',name:'海洋展示館'},[realPhoto]),null);
+assert.equal(scenicImage({area:'白沙鄉',kind:'sight',name:'澎湖水族館'},[realPhoto]),null);
+assert.equal(scenicImage({area:'西嶼鄉',kind:'food',name:'海岸'},[realPhoto]),null);
+assert.equal(scenicImage({area:'七美鄉',kind:'sight',name:'雙心石滬'},[]).src,'assets/scenic-v26/twin.webp');
+for(const [width,height] of [[1366,800],[393,760],[360,640]]){
+ const e={title:'雙心石滬',x:width*.38,y:height*.41,photo:realPhoto};
+ const occupied={x:e.x+41,y:e.y-25,w:72,h:60};
+ const [card]=placeScenicCards([e],{width,height,avoid:[occupied],isWater:x=>x>e.x});
+ assert(card&&card.path.startsWith(`M${e.x.toFixed(1)} ${e.y.toFixed(1)}`));
+ assert(card.x>=0&&card.x+card.w<=width);
+ assert(card.x+card.w<=occupied.x||card.x>=occupied.x+occupied.w||
+        card.y+card.h<=occupied.y||card.y>=occupied.y+occupied.h);
+}
+console.log('PASS scenic guide: six districts, desktop and mobile, live photo sources, gallery exclusion and true-coordinate leaders.');

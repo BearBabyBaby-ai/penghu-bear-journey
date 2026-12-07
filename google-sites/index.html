@@ -329,11 +329,23 @@ button,select,a,#touch-action{touch-action:manipulation}.place-label,#joystick,#
 @media(min-width:1101px){.ask-results{top:96px;left:34px;transform:none;width:min(400px,32vw);max-height:calc(100dvh - 296px)}}
 @media(min-width:1101px){.geo-status,.geo-status.ready{right:104px}}
 
+/* 立體導覽的圖資與名稱使用同一按鈕，細線連回原始地點。 */
+#scenic-annotations{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+#scenic-annotations svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#scenic-annotations path{fill:none;stroke:#395f57;stroke-width:1.15;stroke-linejoin:round}
+#scenic-annotations circle{fill:#577e6f;stroke:#ffffeb;stroke-width:1}
+.scenic-callout{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:3px;padding:1px;border:0;border-radius:12px;background:transparent;color:#345044;pointer-events:auto;touch-action:manipulation}
+.scenic-callout span{max-width:100%;white-space:normal;padding:4px 8px;border:1px solid #eee6cf;border-radius:14px;background:#fff8e8;font-size:11px;line-height:1.2;text-align:center}
+.scenic-callout.target span{border-color:#ad7257;color:#76513f;background:#fff1d5}
+.scenic-art{display:block;width:100%;height:54px;object-fit:contain;pointer-events:none;user-select:none}
+.scenic-photo{object-fit:cover;border-radius:16px;mask-image:radial-gradient(ellipse at center,#000 58%,#000a 78%,transparent 100%)}
+@media(max-width:699px){.scenic-art{height:46px}.scenic-callout span{font-size:10px}.map-extra #region-overview{white-space:nowrap}}
+
 </style>
 </head>
 <body>
  <canvas id="world" aria-label="澎湖 3D 探索場景，可用方向鍵或 WASD 移動熊寶"></canvas>
- <div id="ferry-boat" hidden role="img" aria-label="熊寶搭船"><svg viewBox="0 0 160 70" aria-hidden="true"><path d="M9 49Q80 63 151 49M21 60Q80 72 140 60" fill="none" stroke="#e6f8f5" stroke-width="4" stroke-linecap="round"/><path d="M10 22 145 22 125 51Q80 65 31 48Z" fill="#e7b171" stroke="#805f46" stroke-width="2"/><path d="M13 22H145L139 33H20Z" fill="#568d9a"/><path d="M25 38Q82 54 134 38" fill="none" stroke="#fff4dc" stroke-width="3"/><circle cx="121" cy="28" r="8" fill="#fff4dc" stroke="#bb795b" stroke-width="3"/></svg></div><img id="bearbao-avatar" hidden src="https://bearbabybaby-ai.github.io/penghu-bear-journey/assets/bearbao.png" alt="熊寶" draggable="false"><div id="bear-ride" class="bear-sprite ride" hidden role="img" aria-label="熊寶騎車"><span class="fx puff"></span><span class="fx puff p2"></span><span class="fx puff p3"></span><img src="https://bearbabybaby-ai.github.io/penghu-bear-journey/assets/bear-ride-anim.webp" alt="" draggable="false"></div><div id="bear-boat" class="bear-sprite boat" hidden role="img" aria-label="熊寶搭船"><img data-src="https://bearbabybaby-ai.github.io/penghu-bear-journey/assets/bear-boat-anim.webp" alt="" draggable="false"></div><div id="gps-marker" hidden aria-hidden="true"><span class="gps-acc"></span><span class="gps-dot"></span></div><div id="labels" aria-label="探索地點"></div><div id="enforce-labels" aria-label="測速照相與科技執法"></div><div id="enforce-alert" role="alert" hidden></div>
+ <div id="ferry-boat" hidden role="img" aria-label="熊寶搭船"><svg viewBox="0 0 160 70" aria-hidden="true"><path d="M9 49Q80 63 151 49M21 60Q80 72 140 60" fill="none" stroke="#e6f8f5" stroke-width="4" stroke-linecap="round"/><path d="M10 22 145 22 125 51Q80 65 31 48Z" fill="#e7b171" stroke="#805f46" stroke-width="2"/><path d="M13 22H145L139 33H20Z" fill="#568d9a"/><path d="M25 38Q82 54 134 38" fill="none" stroke="#fff4dc" stroke-width="3"/><circle cx="121" cy="28" r="8" fill="#fff4dc" stroke="#bb795b" stroke-width="3"/></svg></div><img id="bearbao-avatar" hidden src="https://bearbabybaby-ai.github.io/penghu-bear-journey/assets/bearbao.png" alt="熊寶" draggable="false"><div id="bear-ride" class="bear-sprite ride" hidden role="img" aria-label="熊寶騎車"><span class="fx puff"></span><span class="fx puff p2"></span><span class="fx puff p3"></span><img src="https://bearbabybaby-ai.github.io/penghu-bear-journey/assets/bear-ride-anim.webp" alt="" draggable="false"></div><div id="bear-boat" class="bear-sprite boat" hidden role="img" aria-label="熊寶搭船"><img data-src="https://bearbabybaby-ai.github.io/penghu-bear-journey/assets/bear-boat-anim.webp" alt="" draggable="false"></div><div id="gps-marker" hidden aria-hidden="true"><span class="gps-acc"></span><span class="gps-dot"></span></div><div id="labels" aria-label="探索地點"></div><div id="scenic-annotations" aria-label="景點導覽" hidden></div><div id="enforce-labels" aria-label="測速照相與科技執法"></div><div id="enforce-alert" role="alert" hidden></div>
  <header class="topbar">
   <a class="brand" href="#" id="home" aria-label="查看熊寶目前位置"><img class="brand-bear" src="https://bearbabybaby-ai.github.io/penghu-bear-journey/assets/bearbao.png" alt="熊寶"><span>熊熊澎湖之旅<small>PENGHU ISLAND JOURNAL</small></span></a>
   <div class="top-actions"><div class="region-wrap"><span class="eyebrow">選擇前往</span><select id="region" aria-label="選擇要導航前往的鄉市"></select></div><button id="help" class="icon-button" aria-label="操作說明">?</button></div>
@@ -344,20 +356,20 @@ button,select,a,#touch-action{touch-action:manipulation}.place-label,#joystick,#
    <h1>把海風，<br>收進旅行裡。</h1>
    <p>跟著熊寶走一段海島小路，<br>尋找風景、古蹟，還有藏在廟埕裡的故事。</p>
    <button class="primary" id="start">出發去探索 <span>↗</span></button>
-   <div class="intro-meta"><span>3D 道路探索</span><span id="intro-count">美食、景點與廟宇</span><span>旅行集章</span></div>
+   <div class="intro-meta"><span>3D 道路探索</span><span id="intro-count">美食、景點、廟宇、店家與公務單位</span><span>旅行集章</span></div>
   </section>
-  <div class="map-tools glass" id="map-tools"><button id="map-follow" aria-label="跟隨熊寶"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>跟隨熊寶</span></button><button id="gps-toggle" aria-pressed="false" aria-label="GPS 我的位置"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg><span>我的位置</span></button><span class="map-extra" id="map-extra"><button id="map-overview">全圖</button><button id="north-liao">北寮</button><select id="map-layer" aria-label="底圖"><option value="nlsc">臺灣通用電子地圖</option><option value="osm">OpenStreetMap</option></select><button id="map-retry" aria-label="重新載入底圖">↻</button><label class="enforce-toggle" for="enforce-toggle"><input type="checkbox" id="enforce-toggle"><span>測速／科技執法</span></label></span><button id="map-more" aria-expanded="false" aria-controls="map-extra" aria-label="更多地圖工具"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span>地圖</span></button></div><button class="gps-chip glass" id="gps-chip" hidden></button><div class="map-zoom glass"><button id="zoom-in" aria-label="放大地圖">＋</button><button id="zoom-out" aria-label="縮小地圖">−</button></div><div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 60 60"><path d="M30 7 38 40 30 34 22 40Z" fill="#55766a"/><path d="M30 7 30 34 22 40Z" fill="#f4f2dc"/></svg></div>
+  <div class="map-tools glass" id="map-tools"><button id="map-follow" aria-label="跟隨熊寶"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>跟隨熊寶</span></button><button id="gps-toggle" aria-pressed="false" aria-label="GPS 我的位置"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg><span>我的位置</span></button><span class="map-extra" id="map-extra"><button id="map-overview">全圖</button><button id="region-overview">鄉市導覽</button><button id="north-liao">北寮</button><select id="map-layer" aria-label="底圖"><option value="scenic">立體等角導覽</option><option value="nlsc">臺灣通用電子地圖</option><option value="osm">OpenStreetMap</option></select><button id="map-retry" aria-label="重新載入底圖">↻</button><label class="enforce-toggle" for="enforce-toggle"><input type="checkbox" id="enforce-toggle"><span>測速／科技執法</span></label></span><button id="map-more" aria-expanded="false" aria-controls="map-extra" aria-label="更多地圖工具"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span>地圖</span></button></div><button class="gps-chip glass" id="gps-chip" hidden></button><div class="map-zoom glass"><button id="zoom-in" aria-label="放大地圖">＋</button><button id="zoom-out" aria-label="縮小地圖">−</button></div><div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 60 60"><path d="M30 7 38 40 30 34 22 40Z" fill="#55766a"/><path d="M30 7 30 34 22 40Z" fill="#f4f2dc"/></svg></div>
   <section class="destination glass" id="destination" hidden></section><section class="tide-bar glass" id="tide-bar" hidden aria-label="分海時間"><div class="tide-bar-head"><b>奎壁山摩西分海</b><span id="tide-bar-time"></span></div><input id="tide-bar-range" type="range" min="0" max="1439" aria-label="分海示意時間"><small id="tide-bar-note"></small><div class="tide-bar-actions"><button id="tide-play" class="small-button">⏸ 暫停</button><button id="tide-exit" class="primary">返回地圖</button></div></section>
   <form class="ask glass" id="ask" role="search" autocomplete="off"><img class="ask-bear" src="https://bearbabybaby-ai.github.io/penghu-bear-journey/assets/bearbao.png" alt=""><span class="ask-pill" aria-hidden="true">問熊寶</span><input id="ask-input" type="search" enterkeyhint="search" placeholder="問熊寶：想去哪？例：玄天上帝廟、七美" aria-label="問熊寶想去哪裡"><button type="submit">查詢</button></form>
   <section class="ask-results glass" id="ask-results" hidden aria-live="polite" aria-label="問熊寶查詢結果"></section>
   <section class="place-layers glass" id="place-layers" aria-label="地圖地標顯示">
-   <div><label for="place-kind">地圖顯示</label><select id="place-kind" aria-label="地圖地點類別"><option value="sight" selected>景點（181）</option><option value="food">美食（608）</option><option value="temple">廟宇（188）</option><option value="all">全部地點（977）</option></select><button id="places-catalog">開啟圖鑑 ↗</button></div>
+   <div><label for="place-kind">地圖顯示</label><select id="place-kind" aria-label="地圖地點類別"><option value="sight" selected>景點（181）</option><option value="food">美食（608）</option><option value="temple">廟宇（188）</option><option value="shop">其他店家</option><option value="gov">公務單位</option><option value="all">全部地點（977）</option></select><button id="places-catalog">開啟圖鑑 ↗</button></div>
    <small id="places-summary">數字標記可點開查看地點</small>
   </section>
   <div class="scene-caption"><span class="status-dot"></span><span id="scene-label">海風正好，適合出發。</span><small id="map-note">真實道路 · 陸海判定</small></div>
   <div class="controls-hint" id="controls-hint"><kbd>W A S D</kbd> 移動 <span>·</span> <kbd>E</kbd> 集章 <span>·</span> 拖曳轉視角</div>
  </main>
-<div class="geo-status glass"><span id="terrain-state">載入道路與陸域中</span><span id="coast-state">載入道路與陸域資料…</span><button id="coast-retry" hidden>重試道路與陸域</button><span id="tile-state"></span></div><div class="map-credit"><a id="layer-credit" href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener noreferrer">© 內政部國土測繪中心</a> · 陸域 <a href="https://data.gov.tw/dataset/7438" target="_blank" rel="noopener noreferrer">© 國土測繪中心</a> · 道路 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OSM contributors</a> · 建物 <a href="https://overturemaps.org/" target="_blank" rel="noopener noreferrer">© Overture Maps</a></div>
+<div class="geo-status glass"><span id="terrain-state">載入道路與陸域中</span><span id="coast-state">載入道路與陸域資料…</span><button id="coast-retry" hidden>重試道路與陸域</button><span id="tile-state"></span></div><div class="map-credit"><a id="layer-credit" hidden href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener noreferrer">© 內政部國土測繪中心</a> · 陸域 <a href="https://data.gov.tw/dataset/7438" target="_blank" rel="noopener noreferrer">© 國土測繪中心</a> · 道路 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OSM contributors</a> · 建物 <a href="https://overturemaps.org/" target="_blank" rel="noopener noreferrer">© Overture Maps</a></div>
  <nav class="dock glass" aria-label="旅程工具">
   <button data-panel="atlas"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg><span>探索圖鑑</span></button>
   <button data-panel="stamps"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6m-3 3 1.3 2.5 2.7.4-2 1.9.5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-1.9 2.7-.4Z"/></svg><span>集章手帳 <b id="stamp-count">0</b></span></button>
@@ -449,22 +461,63 @@ class Engine{
   if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));
   gl.useProgram(this.program);this.attr=['aPos','aNormal','aColor'].map(x=>gl.getAttribLocation(this.program,x));this.uniform=Object.fromEntries(['uMatrix','uTime','uWater','uNight','uMap','uMapSize','uMapOrigin','uTexture'].map(x=>[x,gl.getUniformLocation(this.program,x)]));
   gl.enable(gl.DEPTH_TEST);this.angle=.65;this.tilt=.78;this.zoom=34;this.focus=[0,0,0];this.night=0;
-  this.dynamic=gl.createBuffer();this.world=null;this.water=null;this.matrix=null;this.rect=null;
+  this.scenic=true;this.dynamic=gl.createBuffer();this.world=null;this.water=null;this.matrix=null;this.rect=null;
   // Always bind a complete texture, including the uncovered-island illustration mode.
   this.mapTexture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.mapTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  }
+ setScenic(enabled){
+  if(this.scenic===enabled)return;
+  this.scenic=enabled;
+  if(this.mapBounds)this.configureMap(this.mapBounds,this.coastline);
+ }
  configureMap(bounds,coast=null){
+  this.mapBounds=bounds;this.coastline=coast;
   const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=Math.round(1536*bounds.height/bounds.width);const ctx=canvas.getContext('2d');
-  ctx.fillStyle='#bbdce5';ctx.fillRect(0,0,canvas.width,canvas.height);
-  if(coast){ctx.beginPath();for(const r of coast.rings){r.points.forEach((p,i)=>{const x=(p.x-bounds.minX)/bounds.width*canvas.width,y=(p.z-bounds.minZ)/bounds.height*canvas.height;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()}ctx.fillStyle='#e6ecd5';ctx.fill('evenodd')}
+  const w=canvas.width,h=canvas.height;
+  if(this.scenic){
+   const sea=ctx.createLinearGradient(0,h,w,0);sea.addColorStop(0,'#5e9fb6');sea.addColorStop(.56,'#83c1ce');sea.addColorStop(1,'#aed9d6');ctx.fillStyle=sea;
+  }else ctx.fillStyle='#bbdce5';
+  ctx.fillRect(0,0,w,h);
+  if(this.scenic){
+   let seed=2383;
+   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+   ctx.beginPath();ctx.strokeStyle='#e7f6dc82';ctx.lineWidth=.65;
+   for(let i=0;i<620;i++){
+    const x=random()*w,y=random()*h,n=1.2+random()*4;
+    ctx.moveTo(x,y);ctx.quadraticCurveTo(x+n*.5,y-.45,x+n,y);
+   }
+   ctx.stroke();
+  }
+  if(coast){
+   ctx.beginPath();
+   for(const r of coast.rings){
+    r.points.forEach((p,i)=>{const x=(p.x-bounds.minX)/bounds.width*w,y=(p.z-bounds.minZ)/bounds.height*h;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.closePath();
+   }
+   if(this.scenic){
+    ctx.lineJoin='round';ctx.lineCap='round';
+    ctx.lineWidth=3;ctx.strokeStyle='#a9d0b8';ctx.stroke();
+    ctx.lineWidth=1.05;ctx.strokeStyle='#dce0bc';ctx.stroke();
+    const land=ctx.createLinearGradient(0,h*.92,w,h*.07);
+    land.addColorStop(0,'#b4c58c');land.addColorStop(.48,'#d4dda7');land.addColorStop(1,'#aec995');ctx.fillStyle=land;ctx.fill('evenodd');
+   }else{ctx.fillStyle='#e6ecd5';ctx.fill('evenodd');}
+  }
   const gl=this.gl;gl.bindTexture(gl.TEXTURE_2D,this.mapTexture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
   this.mapSize=[bounds.width,bounds.height];this.mapOrigin=[bounds.minX,bounds.minZ];
   if(this.mapMesh)gl.deleteBuffer(this.mapMesh.buffer);const g=new Geometry();g.quad([bounds.minX,.85,bounds.minZ],[bounds.minX,.85,bounds.maxZ],[bounds.maxX,.85,bounds.maxZ],[bounds.maxX,.85,bounds.minZ],'#ffffff');this.mapMesh=this.upload(g);
  }
  upload(geo){const gl=this.gl,b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geo.v),gl.STATIC_DRAW);return{buffer:b,count:geo.v.length/9}}
  setWorld(geo){if(this.world)this.gl.deleteBuffer(this.world.buffer);this.world=this.upload(geo)}
- setRoads(geo){if(this.roadMesh)this.gl.deleteBuffer(this.roadMesh.buffer);this.roadMesh=geo?this.upload(geo):null}
+ setRoads(geo){
+  for(const mesh of [this.roadMesh,this.scenicRoadMesh])if(mesh)this.gl.deleteBuffer(mesh.buffer);
+  this.roadMesh=geo?this.upload(geo):null;this.scenicRoadMesh=null;
+  if(geo){
+   const painted=new Geometry();painted.v=geo.v.slice();
+   for(let i=6;i<painted.v.length;i+=9){painted.v[i]=.86;painted.v[i+1]=.78;painted.v[i+2]=.63}
+   this.scenicRoadMesh=this.upload(painted);
+  }
+ }
  setRoute(geo){if(this.routeMesh)this.gl.deleteBuffer(this.routeMesh.buffer);this.routeMesh=geo?this.upload(geo):null}
  draw(mesh,water=0,map=0){const gl=this.gl;gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);this.attr.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});gl.uniform1f(this.uniform.uWater,water);gl.uniform1f(this.uniform.uMap,map);gl.drawArrays(gl.TRIANGLES,0,mesh.count)}
  render(time,dynamic){
@@ -474,7 +527,7 @@ class Engine{
   const depth=Math.max(150,this.zoom*3);this.matrix=mult(ortho(-this.zoom*aspect,this.zoom*aspect,-this.zoom,this.zoom,-depth,depth+100),lookAt(eye,f));
   gl.uniformMatrix4fv(this.uniform.uMatrix,false,this.matrix);gl.uniform1f(this.uniform.uTime,time);gl.uniform1f(this.uniform.uNight,this.night);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.mapTexture);gl.uniform1i(this.uniform.uTexture,0);gl.uniform2f(this.uniform.uMapSize,...(this.mapSize||[1,1]));gl.uniform2f(this.uniform.uMapOrigin,...(this.mapOrigin||[0,0]));
-  if(this.mapVisible&&this.mapMesh){this.draw(this.mapMesh,0,1);this.tiles?.render();if(this.roadMesh)this.draw(this.roadMesh);this.buildings?.render();if(this.routeMesh)this.draw(this.routeMesh)}else if(this.water)this.draw(this.water,1);if(this.world)this.draw(this.world);
+  if(this.mapVisible&&this.mapMesh){this.draw(this.mapMesh,0,1);if(!this.scenic)this.tiles?.render();if(this.roadMesh)this.draw(this.scenic&&this.scenicRoadMesh?this.scenicRoadMesh:this.roadMesh);this.buildings?.render();if(this.routeMesh)this.draw(this.routeMesh)}else if(this.water)this.draw(this.water,1);if(this.world)this.draw(this.world);
   gl.bindBuffer(gl.ARRAY_BUFFER,this.dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dynamic.v),gl.DYNAMIC_DRAW);this.draw({buffer:this.dynamic,count:dynamic.v.length/9});
  }
  project(p){if(!this.matrix)return null;const m=this.matrix;return{x:((m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])*.5+.5)*this.canvas.clientWidth,y:(.5-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])*.5)*this.canvas.clientHeight}}
@@ -579,10 +632,10 @@ function buildWorld(nodes,area){
 return {clamp,Geometry,Engine,insideIsland,movePlayer,buildMapMarkers,buildWorld};
 })();
 const __m_model=(()=>{
-const KINDS={food:{label:'美食',symbol:'食',color:'#c78861'},sight:{label:'景點',symbol:'景',color:'#6c9d91'},temple:{label:'廟宇',symbol:'廟',color:'#b19463'}};
+const KINDS={food:{label:'美食',symbol:'食',color:'#c78861'},sight:{label:'景點',symbol:'景',color:'#6c9d91'},temple:{label:'廟宇',symbol:'廟',color:'#b19463'},shop:{label:'其他店家',symbol:'店',color:'#7f9a62'},gov:{label:'公務單位',symbol:'公',color:'#7a8596'}};
 const AREAS=['馬公市','湖西鄉','白沙鄉','西嶼鄉','七美鄉','望安鄉'];
 const SPOTS=[[-12,7],[-7,11],[4,11],[12,5],[15,-2],[9,-9],[0,-11],[-9,-8],[-15,-1]];
-const preferred=['山水沙灘','觀音亭親水遊憩區','奎壁山摩西分海','澎湖水族館','澎湖跨海大橋','二崁古厝群','池東大菓葉玄武岩','漁翁島燈塔(西嶼燈塔)','雙心石滬','天后宮','風櫃聽濤'];
+const preferred=['山水沙灘','觀音亭親水遊憩區','奎壁山摩西分海','波浪堤坊','澎湖跨海大橋','二崁古厝群','池東大菓葉玄武岩','漁翁島燈塔(西嶼燈塔)','雙心石滬','天后宮','風櫃聽濤'];
 function makeTour(records,area){
  const list=[];
  for(const kind of ['sight','temple']){
@@ -761,11 +814,11 @@ function mapPlaces(records,navigation){
  return locateTour(records.filter(r=>mapPosition(r)).map((record,index)=>({record,index})),'',navigation);
 }
 function placeCounts(records){
- return Object.fromEntries(['food','sight','temple'].map(kind=>{const list=records.filter(r=>r.kind===kind);return[kind,{total:list.length,mapped:list.filter(r=>mapPosition(r)).length}]}));
+ return Object.fromEntries(['food','sight','temple','shop','gov'].map(kind=>{const list=records.filter(r=>r.kind===kind);return[kind,{total:list.length,mapped:list.filter(r=>mapPosition(r)).length}]}));
 }
 // Explicit familiar starts, never the first spreadsheet row (which may be an
 // offshore island). Other records and their real coordinates remain unchanged.
-const REGION_STARTS=Object.fromEntries(Object.entries({'馬公市':'sight-3','湖西鄉':'temple-76','白沙鄉':'sight-100','西嶼鄉':'sight-126','七美鄉':'sight-162','望安鄉':'sight-174'}).map(([a,id])=>[a,migrateId(id)]));
+const REGION_STARTS=Object.fromEntries(Object.entries({'馬公市':'sight-3','湖西鄉':'temple-76','白沙鄉':'sight-h65c6ed4d','西嶼鄉':'sight-126','七美鄉':'sight-162','望安鄉':'sight-174'}).map(([a,id])=>[a,migrateId(id)]));
 function regionalSpawn(nodes,area){
  const local=nodes.filter(n=>n.record.area===area&&n.approach);
  let chosen=local.find(n=>n.record.id===REGION_STARTS[area]);
@@ -773,7 +826,7 @@ function regionalSpawn(nodes,area){
  return chosen?{...chosen.approach,facing:0,startRecordId:chosen.record.id,startName:chosen.record.name}:null;
 }
 function shownPlaces(nodes,enabled){return nodes.filter(n=>enabled[n.record.kind]!==false)}
-function categoryKinds(kind='sight'){return Object.fromEntries(['food','sight','temple'].map(k=>[k,kind==='all'||kind===k]))}
+function categoryKinds(kind='sight'){return Object.fromEntries(['food','sight','temple','shop','gov'].map(k=>[k,kind==='all'||kind===k]))}
 const MAP_MARKER_LABEL_Y=1.48;
 // Keep every in-view map pin; shorten crowded labels to a category pin instead
 // of removing the underlying place or moving its geographic coordinate.
@@ -1143,7 +1196,9 @@ const AREA_WORDS=AREAS.map(area=>({area,words:[area,area.replace(/[市鄉]$/,'')
 const KIND_WORDS={
   food:['美食','好吃','吃的','吃什麼','餐廳','小吃','早餐','午餐','晚餐','宵夜','下午茶','咖啡','冰品','甜點','海鮮','伴手禮','餐'],
   temple:['廟宇','寺廟','宮廟','廟','拜拜','參拜'],
-  sight:['景點','好玩','玩','拍照','打卡','風景','觀光']
+  sight:['景點','好玩','玩','拍照','打卡','風景','觀光'],
+  shop:['其他店家','店家','商店'],
+  gov:['公務單位','公所','派出所','警察','衛生所','郵局','遊客中心']
 };
 // 常見神明與景物的別名：查詢字詞 → 會一起比對的寫法
 const SYNONYMS=[
@@ -1378,7 +1433,7 @@ const __m_sheet_data=(()=>{
 // 試算表調整列的順序也不會影響集章；改了村里或名稱就視為新的地點。
 
 const BOOK='1LOr4_3ugTHvTIi4UIfgVz2atVFh2K32zh7YKrrHxTwk';
-const SHEETS={food:['美食清單',1582663006],sight:['景點',2085392869],temple:['廟宇',2137991614],sea:['奎壁山摩西分海',1122135459],forecast:['澎湖縣-未來30天潮汐預報',776158339]};
+const SHEETS={food:['美食清單',1582663006],sight:['景點',2085392869],temple:['廟宇',2137991614],shop:['其他店家',1777099957],gov:['公務單位',777030],sea:['奎壁山摩西分海',1122135459],forecast:['澎湖縣-未來30天潮汐預報',776158339]};
 
 const tx=v=>String(v??'').trim();
 const num=v=>{const s=tx(v).replace(/,/g,'');if(!s)return null;const n=Number(s);return Number.isFinite(n)?n:null};
@@ -1390,8 +1445,9 @@ const placeOf=o=>o.kind==='food'?o.area:o.village;
 const DRIVE=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?id=)([\w-]{20,})/;
 function photos(raw){
   const value=tx(raw);if(!value)return{images:[],imageLinks:[]};
-  const id=(value.match(DRIVE)||[])[1];
-  if(id)return{images:[{sourceURL:`https://drive.google.com/file/d/${id}/view`,driveFileId:id,src:`https://lh3.googleusercontent.com/d/${id}=w1600`,width:0,height:0}],imageLinks:[]};
+  /* 一格多張圖（用「│」「｜」或換行隔開）：同一列的圖全部帶入 */
+  const ids=[...new Set(value.split(/[│｜|\n]+/).map(v=>(v.match(DRIVE)||[])[1]).filter(Boolean))];
+  if(ids.length)return{images:ids.map(id=>({sourceURL:`https://drive.google.com/file/d/${id}/view`,driveFileId:id,src:`https://lh3.googleusercontent.com/d/${id}=w1600`,width:0,height:0})),imageLinks:[]};
   return{images:[],imageLinks:/^https?:\/\//.test(value)?[value]:[]};
 }
 
@@ -1418,6 +1474,9 @@ function buildRecords(csv){
   for(const r of sheetRows(csv.food))add('food','美食清單',r,{area:r.get('區域(鄉市)'),village:'',mainCategory:r.get('主類別'),category:r.get('類別'),name:r.get('名稱'),description:r.get('代表餐食／服務'),special:r.get('推薦菜色／行程'),phone:r.get('電話'),address:r.get('地址'),hours:r.get('營業時間'),legend:''});
   for(const r of sheetRows(csv.temple))add('temple','廟宇',r,{name:r.get('廟宇名稱'),area:r.get('區域(鄉市)'),village:r.get('區域(村里)'),category:'廟宇',description:r.get('廟宇史蹟'),special:r.get('主祀'),phone:r.get('電話'),address:r.get('地址'),hours:'',legend:r.get('傳說'),
     festival:{theme:r.get('元宵主題'),feature:r.get('元宵特色'),dates:r.get('元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)'),hours:r.get('元宵活動時間'),content:r.get('元宵活動內容'),gov:govText(r)},festivalDm:r.get('元宵活動DM'),govDm:r.get('政府活動DM')});
+  /* 其他店家、公務單位（2026-12-04 使用者要求地圖納入） */
+  for(const r of sheetRows(csv.shop||''))add('shop','其他店家',r,{name:r.get('名稱'),area:r.get('區域(鄉市)'),village:r.get('區域(村里)'),category:r.get('類別'),description:'',special:'',phone:r.get('電話'),address:r.get('地址'),hours:r.get('營業時間'),legend:''});
+  for(const r of sheetRows(csv.gov||''))add('gov','公務單位',r,{name:r.get('名稱'),area:r.get('區域(鄉市)'),village:r.get('區域(村里)'),category:r.get('主類別'),description:r.get('簡易說明'),special:r.get('次類別'),phone:r.get('電話'),address:r.get('地址'),hours:r.get('服務時間'),legend:r.get('傳說')});
   return out;
 }
 
@@ -1481,6 +1540,10 @@ const MAX_ZOOM=24;// 視野半高超過 2.4 公里就不畫
 
 const hex=h=>[0,2,4].map(n=>parseInt(h.slice(n+1,n+3),16)/255);
 const STYLE=[{wall:hex('#efe7d8'),roof:hex('#d9d1c3')},{wall:hex('#efe0bc'),roof:hex('#b9694f')}];
+const SCENIC_STYLE=[
+ ['#f0dec3','#b98470'],['#f3e8cf','#98ada1'],['#ecdac5','#c69778'],
+ ['#e7ddd0','#a99cb1'],['#eedab8','#a77a62'],['#e2e4cb','#8da394']
+].map(([wall,roof])=>({wall:hex(wall),roof:hex(roof)}));
 
 /* 簡單的耳切法三角化（輪廓已統一方向） */
 function triangulate(xs,zs){
@@ -1511,14 +1574,14 @@ class Buildings{
       const [h,kind,,...flat]=b,xs=[],zs=[];for(let i=0;i<flat.length;i+=2){xs.push(flat[i]);zs.push(flat[i+1])}
       const cx=xs.reduce((s,v)=>s+v,0)/xs.length,cz=zs.reduce((s,v)=>s+v,0)/zs.length,key=Math.floor(cx/CHUNK)+','+Math.floor(cz/CHUNK);
       if(!this.chunks.has(key))this.chunks.set(key,{cx:(Math.floor(cx/CHUNK)+.5)*CHUNK,cz:(Math.floor(cz/CHUNK)+.5)*CHUNK,items:[],mesh:null});
-      this.chunks.get(key).items.push({h:h/100*EXAG,kind,xs,zs});this.count++;
+      this.chunks.get(key).items.push({h:h/100*EXAG,kind,xs,zs,paint:Math.abs(Math.round(cx*79+cz*131))%SCENIC_STYLE.length});this.count++;
     }
   }
-  build(chunk){
+  build(chunk,scenic=false){
     const v=[];
     const push=(x,y,z,n,c)=>v.push(x,y,z,n[0],n[1],n[2],c[0],c[1],c[2]);
     for(const b of chunk.items){
-      const {xs,zs,h}=b,s=STYLE[b.kind],top=BASE+h,n=xs.length;
+      const {xs,zs,h}=b,s=scenic?SCENIC_STYLE[b.paint]:STYLE[b.kind],top=BASE+h,n=xs.length;
       // 牆面：每邊一個四邊形，法線朝外
       for(let i=0;i<n;i++){
         const j=(i+1)%n,dx=xs[j]-xs[i],dz=zs[j]-zs[i],len=Math.hypot(dx,dz)||1,nm=[-dz/len,0,dx/len];
@@ -1526,12 +1589,28 @@ class Buildings{
         push(xs[i],BASE,zs[i],nm,shade);push(xs[j],BASE,zs[j],nm,shade);push(xs[j],top,zs[j],nm,shade);
         push(xs[i],BASE,zs[i],nm,shade);push(xs[j],top,zs[j],nm,shade);push(xs[i],top,zs[i],nm,shade);
       }
-      // 屋頂
-      const t=triangulate(xs,zs);
-      for(const k of t)push(xs[k],top,zs[k],[0,1,0],s.roof);
+      // 屋脊沿原建物的長軸，維持真實輪廓。複雜屋形沿用平頂。
+      if(scenic&&n===4&&b.paint%3!==0){
+        const side=(i,j)=>Math.hypot(xs[i]-xs[j],zs[i]-zs[j]);
+        const start=side(0,1)<side(1,2)?0:1;
+        const j=(start+1)%4,k=(start+2)%4,l=(start+3)%4;
+        const a=[(xs[start]+xs[j])/2,(zs[start]+zs[j])/2];
+        const d=[(xs[k]+xs[l])/2,(zs[k]+zs[l])/2];
+        const height=Math.min(.085,Math.max(.025,side(start,j)*.22));
+        const roof=(p,shade=1)=>push(...p,[0,1,0],s.roof.map(c=>c*shade));
+        const corner=i=>[xs[i],top,zs[i]],ridge=p=>[p[0],top+height,p[1]];
+        const polygon=(vertices,shade)=>{for(let v=1;v+1<vertices.length;v++)for(const point of [vertices[0],vertices[v],vertices[v+1]])roof(point,shade)};
+        polygon([corner(start),corner(j),ridge(a)],.88);
+        polygon([corner(j),corner(k),ridge(d),ridge(a)],1);
+        polygon([corner(k),corner(l),ridge(d)],.93);
+        polygon([corner(l),corner(start),ridge(a),ridge(d)],.84);
+      }else{
+        const t=triangulate(xs,zs);
+        for(const k of t)push(xs[k],top,zs[k],[0,1,0],s.roof);
+      }
     }
     const gl=this.engine.gl,buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
-    chunk.mesh={buffer:buf,count:v.length/9};
+    const key=scenic?'scenicMesh':'mesh';chunk[key]={buffer:buf,count:v.length/9};
   }
   visible(){
     const e=this.engine;if(!e.mapVisible||e.zoom>MAX_ZOOM)return [];
@@ -1540,9 +1619,10 @@ class Buildings{
   }
   render(){
     let built=0;
+    const scenic=this.engine.scenic,key=scenic?'scenicMesh':'mesh';
     for(const k of this.visible()){
-      if(!k.mesh){if(built>=3)continue;this.build(k);built++} // 每幀最多新建 3 格，避免卡頓
-      this.engine.draw(k.mesh);
+      if(!k[key]){if(built>=3)continue;this.build(k,scenic);built++} // 每幀最多新建 3 格，避免卡頓
+      this.engine.draw(k[key]);
     }
   }
 }
@@ -1620,6 +1700,141 @@ class GpsNav{
 
 return {GpsNav};
 })();
+const __m_scenic_map=(()=>{
+const {geoToWorld}=__m_map;
+const NS='http://www.w3.org/2000/svg';
+const EXHIBITION=/展館|博物館|展示館|展覽館|紀念館|文物館|美術館|史料館|水族館|資料館|遊客中心/;
+const QIMEI_ART=Object.freeze({
+ '雙心石滬':'twin','小台灣':'taiwan','龍埕海蝕平台':'dragon','七美護海石獅':'lion','望夫石':'wife'
+});
+const REGION_VIEWS={
+ '馬公市':[119.5680,23.5535,16],
+ '湖西鄉':[119.6463,23.5752,26],
+ '白沙鄉':[119.6010,23.6544,28],
+ '西嶼鄉':[119.5042,23.5964,31],
+ '望安鄉':[119.5048,23.3703,24],
+ '七美鄉':[119.43275,23.2048,26.6]
+};
+function scenicView(area,width,height){
+ const view=REGION_VIEWS[area];
+ if(!view)return null;
+ if(width<700&&area==='七美鄉')return{point:geoToWorld(119.44566,23.21288),zoom:11.6};
+ const [lng,lat,zoom]=view;
+ return {point:geoToWorld(lng,lat),zoom:width<700?Math.max(zoom,zoom*height/(width*1.52)):zoom};
+}
+function scenicImage(record,images){
+ if(record.kind!=='sight'||EXHIBITION.test([record.name,record.category,record.special].join(' ')))return null;
+ const art=record.area==='七美鄉'?QIMEI_ART[record.name]:null;
+ return art?{src:`assets/scenic-v26/${art}.webp`,cutout:true}:images[0]?.src?{src:images[0].src.replace(/=w\d+$/,'=w320'),cutout:false}:null;
+}
+const overlaps=(a,b,gap=0)=>a.x<b.x+b.w+gap&&a.x+a.w+gap>b.x&&a.y<b.y+b.h+gap&&a.y+a.h+gap>b.y;
+
+/* Place the whole card clear of the point. Prefer water or other open margins and
+   keep existing map labels whenever there is insufficient room for an image. */
+function placeScenicCards(entries,{width,height,avoid=[],isWater}){
+ const small=width<700, placed=[],imageLimit=small?2:5;
+ const shifts=small?[0,46,-46,99,-99,152,-152,210,-210]:[0,47,-47,95,-95,142,-142,190,-190];
+ let photos=0;
+ for(const item of entries){
+  const photo=!!item.photo&&photos<imageLimit;
+  if(item.photo&&!photo)continue;
+  const w=photo?(small?104:122):Math.min(145,Math.max(66,23+item.title.length*12));
+  const h=photo?(small?78:86):28,gap=photo?(small?40:47):26;
+  const candidates=[];
+  for(const delta of shifts)for(const reach of [gap,gap+34,gap+78,gap+126])for(const side of [1,-1]){
+   const x=side===1?item.x+reach:item.x-reach-w,y=item.y+delta-h/2;
+   if(x<9||x+w>width-9||y<72||y+h>height-50) continue;
+   const box={x,y,w,h};
+   if(avoid.some(r=>overlaps(box,r,5))||placed.some(r=>overlaps(box,r,10)))continue;
+   const sea=isWater?Number(isWater(x+w/2,y+h/2))+Number(isWater(x+7,y+7))+Number(isWater(x+w-7,y+h-7)):0;
+   const score=Math.abs(delta)+reach+(side===1?0:13)-sea*(photo?39:26);
+   candidates.push({...box,score,side});
+  }
+  if(!candidates.length)continue;
+  candidates.sort((a,b)=>a.score-b.score);
+  const {x,y,side}=candidates[0];
+  const endX=side===1?x:x+w,endY=y+(photo?h*.43:h/2),bendX=item.x+(endX-item.x)*.49;
+  placed.push({item,x,y,w,h,path:`M${item.x.toFixed(1)} ${item.y.toFixed(1)} H${bendX.toFixed(1)} L${endX.toFixed(1)} ${endY.toFixed(1)}`});
+  if(photo)photos++;
+ }
+ return placed;
+}
+
+const HUD='.topbar,.map-tools,.map-zoom,.dock,.destination,.tide-bar,.ask,.ask-results,.place-layers,.geo-status,.compass,#joystick,#touch-action,#gps-chip,#enforce-alert';
+const svg=(name)=>document.createElementNS(NS,name);
+class ScenicAnnotations{
+ constructor(root,world,onSelect){
+  this.root=root;this.world=world;this.onSelect=onSelect;this.cards=new Map();this.visible=new Set();
+  this.connections=svg('svg');this.connections.setAttribute('aria-hidden','true');root.append(this.connections);
+  this.next=0;
+ }
+ clear(){
+  for(const {button,path,point} of this.cards.values()){button.remove();path.remove();point.remove();}
+  this.cards.clear();this.visible.clear();this.root.hidden=true;this.next=0;
+ }
+ create(item){
+  const button=document.createElement('button');button.type='button';button.className='scenic-callout';
+  const title=document.createElement('span');title.textContent=item.title;
+  if(item.photo){
+   const img=document.createElement('img');
+   img.alt='';img.decoding='async';img.draggable=false;
+   img.className=item.photo.cutout?'scenic-art scenic-cutout':'scenic-art scenic-photo';
+   img.src=item.photo.src;
+   img.addEventListener('error',()=>{img.hidden=true;this.next=0;});
+   button.append(img);
+  }
+  button.append(title);
+  button.addEventListener('click',()=>{this.onSelect(item.node.index);});
+  const path=svg('path'),point=svg('circle');point.setAttribute('r','3');this.connections.append(path,point);
+  this.root.append(button);
+  return {button,path,point};
+ }
+ update(engine,coast,records,selected,enabled,now){
+  if(!enabled||!coast){
+   if(!this.root.hidden){this.root.hidden=true;this.visible.clear();this.next=0;}
+   return this.visible;
+  }
+  if(now<this.next)return this.visible;
+  this.next=now+95;
+  const area=this.world.getBoundingClientRect(),width=area.width,height=area.height;
+  const avoid=[...document.querySelectorAll(HUD)].filter(el=>!el.hidden).map(el=>{
+   const r=el.getBoundingClientRect();return{x:r.left-area.left,y:r.top-area.top,w:r.width,h:r.height};}).filter(r=>r.w>0&&r.h>0);
+  const entries=[];
+  for(const node of records){
+   if(node.record.kind!=='sight')continue;
+   const p=engine.project([node.x,1.014,node.z]);
+   if(!p||p.x<3||p.x>width-3||p.y<70||p.y>height-52)continue;
+   entries.push({node,title:node.record.name,photo:node.photo,x:p.x,y:p.y,selected:node.record.id===selected});
+  }
+  entries.sort((a,b)=>Number(b.selected)-Number(a.selected)||Number(!!b.photo)-Number(!!a.photo)||a.y-b.y);
+  const water=new Map();
+  const isWater=(x,y)=>{
+   const key=`${Math.round(x/8)},${Math.round(y/8)}`;
+   if(!water.has(key)){const p=engine.ground(x+area.left,y+area.top,.98);water.set(key,!!p&&!coast.isLand(p.x,p.z));}
+   return water.get(key);
+  };
+  const positions=placeScenicCards(entries.slice(0,width<700?12:18),{width,height,avoid,isWater});
+  this.visible=new Set(positions.map(p=>p.item.node.index));
+  for(const [id,dom] of this.cards){
+   if(this.visible.has(id))continue;
+   dom.button.remove();dom.path.remove();dom.point.remove();this.cards.delete(id);
+  }
+  for(const p of positions){
+   const id=p.item.node.index;
+   let dom=this.cards.get(id);
+   if(!dom){dom=this.create(p.item);this.cards.set(id,dom);}
+   dom.button.style.transform=`translate3d(${Math.round(p.x)}px,${Math.round(p.y)}px,0)`;
+   dom.button.style.width=p.w+'px';dom.button.style.minHeight=p.h+'px';
+   dom.button.classList.toggle('target',p.item.selected);
+   dom.path.setAttribute('d',p.path);dom.point.setAttribute('cx',p.item.x);dom.point.setAttribute('cy',p.item.y);
+  }
+  this.root.hidden=!positions.length;
+  return this.visible;
+ }
+}
+
+return {scenicView,scenicImage,placeScenicCards,ScenicAnnotations};
+})();
 (()=>{
 const {Engine,Geometry,buildWorld,buildMapMarkers,movePlayer,insideIsland,clamp}=__m_engine;
 const {KINDS,AREAS,makeTour,filterRecords,interpolateTide,cleanSave,minute}=__m_model;
@@ -1636,8 +1851,9 @@ const {loadBuildings}=__m_buildings;
 const {GpsNav}=__m_gpsnav;
 const {loadSheetData}=__m_sheet_data;
 const {migrateId,migrateSave}=__m_id_migrate;
-// 立體建築試驗：地圖預設斜一點，才看得出建物高度（全區總覽與分海動畫仍維持原本角度）
-const MAP_3D_TILT=.9;
+const {scenicView,scenicImage,ScenicAnnotations}=__m_scenic_map;
+// 立體建築：地圖預設斜一點，才看得出建物高度（全區總覽與分海動畫仍維持原本角度）
+const MAP_3D_TILT=.86,SCENIC_ANGLE=.17;
 // 熊寶大小不隨視角改變：一律換算成原本地圖視角（1.12）時的大小，騎車／搭船熊寶跟著原始熊寶等比
 const BEAR_REF_TILT=1.12,BEAR_TILT_FIX=()=>Math.cos(BEAR_REF_TILT)/Math.max(.2,Math.cos(engine.tilt));
 const {loadEnforcement,groupPoints,checkAlerts,alertText,alongRoute,distanceAhead}=__m_enforcement;
@@ -1650,7 +1866,7 @@ let data,engine,navigation,nodes=[],route=[],save,player={x:0,z:6,facing:0},star
 let destinationKey='';
 const enabledKinds=categoryKinds();
 let journey=null,mapReady=false,mapReturn=null,lastRoadPoint=null,routeRevision=-1,persistElapsed=0;
-let inspectPoint=null;
+let inspectPoint=null,scenicAnnotations;
 const displayedNodes=()=>{if(!mapMode())return nodes;const shown=shownPlaces(nodes,enabledKinds);return target&&!shown.includes(target)?[...shown,target]:shown};
 const areaNodes=()=>nodes.filter(n=>n.record.area===$('#region').value);
 const regionSpawn=()=>regionalSpawn(nodes,$('#region').value);
@@ -1714,6 +1930,8 @@ function setRegion(area,record=null,mode='map'){
  if(!mapped&&record&&!nodes.some(n=>n.record.id===record.id)){const slot=nodes.find(n=>n.record.kind===record.kind)||nodes[0];slot.record=record}
  engine.mapVisible=mapped;destination=null;route=[];
  if(mapped){
+  for(const n of nodes)n.photo=scenicImage(n.record,placeImages(n.record));
+  scenicAnnotations?.clear();
   player=previous;
   if(!mapReady){
    const pos=save.position,valid=Number.isInteger(pos?.edge)&&navigation?.edges[pos.edge]&&Number.isFinite(pos.t)&&pos.t>=0&&pos.t<=1;
@@ -1724,7 +1942,7 @@ function setRegion(area,record=null,mode='map'){
  }else player={x:0,z:6,facing:0};
  target=record?nodes.find(n=>n.record.id===record.id):mapped?nodes.find(n=>n.record.id===(returning?.targetId||journey?.meta.recordId))||null:null;
  engine.setWorld(mapped?buildMapMarkers(displayedNodes()):buildWorld(nodes,area));
- engine.angle=mapped?0:.65;engine.tilt=mapped?MAP_3D_TILT:.78;engine.focus=[player.x,0,player.z];if(started){mapOverview=false;engine.zoom=innerWidth<700?10:12}
+ engine.angle=mapped?(engine.scenic?SCENIC_ANGLE:0):.65;engine.tilt=mapped?MAP_3D_TILT:.78;engine.focus=[player.x,0,player.z];if(started){mapOverview=false;engine.zoom=innerWidth<700?10:12}
  $('#labels').innerHTML=nodes.map(n=>`<button class="place-label" id="label-${n.index}" data-node="${n.index}" style="--tag:${KINDS[n.record.kind].color}" title="${escape(KINDS[n.record.kind].label+' · '+n.record.name)}" aria-label="選取${escape(n.record.name)}" hidden><span class="dot">${KINDS[n.record.kind].symbol}</span><span class="place-name">${escape(n.record.name)}</span></button>`).join('');
  $$('.place-label').forEach(el=>{const n=nodes[Number(el.dataset.node)];n.label=el;el.addEventListener('click',()=>{start();selectMapPlace(n)})});
  $('#scene-label').textContent=observingSea?'奎壁山 · 分海觀察示意':`${area} · 道路與港口探索`;
@@ -1874,7 +2092,7 @@ function enterTideView(){
  tideView=true;tidePlaying=true;document.body.classList.add('tide-mode');$('#tide-bar').hidden=false;mapOverview=false;inspectPoint={x:mid.x,z:mid.z};engine.angle=0;engine.tilt=1.12;engine.zoom=innerWidth<700?8:9;
  updateTideBar();toast(`奎壁山摩西分海：自動播放 ${tideDate} 一天的潮汐（約 12 秒），退潮時步道露出。可拖曳下方時間或暫停，按「返回地圖」回到熊寶身邊。`);
 }
-function exitTideView(){tideView=false;tidePlaying=false;document.body.classList.remove('tide-mode');$('#tide-bar').hidden=true;inspectPoint=null;engine.zoom=innerWidth<700?10:12;engine.tilt=MAP_3D_TILT;toast('已返回地圖，熊寶在原來的位置。')}
+function exitTideView(){tideView=false;tidePlaying=false;document.body.classList.remove('tide-mode');$('#tide-bar').hidden=true;inspectPoint=null;engine.zoom=innerWidth<700?10:12;engine.tilt=MAP_3D_TILT;engine.angle=engine.scenic?SCENIC_ANGLE:0;toast('已返回地圖，熊寶在原來的位置。')}
 /* 步道露出比例：原表潮高 -10 以下開始露出，-80 以下全露（由兩岸往中間） */
 function drawTidePath(g){
  if(!tideView||!mapMode())return;const day=data.seaDays[tideDate]||Object.values(data.seaDays)[0],h=day?interpolateTide(day.events,simMinute):null;if(h===null)return;
@@ -1945,7 +2163,10 @@ function frame(now){
   boatBear.style.setProperty('--flip',spriteFlip);rideBear.style.setProperty('--flip',spriteFlip)}
  spritePrev={x:player.x,z:player.z};
  placeGpsMarker();placeEnforceMarkers();
- const layout=labelLayout(displayedNodes(),p=>engine.project(p),innerWidth,innerHeight,mapMode()?engine.zoom:10,target?.record.id,mapMode()?MAP_MARKER_LABEL_Y:2);
+ const visibleNodes=displayedNodes();
+ const lifted=scenicAnnotations?.update(engine,navigation?.coast,visibleNodes,target?.record.id,
+  started&&mapMode()&&engine.scenic&&!tideView&&!currentPanel&&!mapOverview&&engine.zoom<=65,now)??new Set();
+ const layout=labelLayout(visibleNodes.filter(n=>!lifted.has(n.index)),p=>engine.project(p),innerWidth,innerHeight,mapMode()?engine.zoom:10,target?.record.id,mapMode()?MAP_MARKER_LABEL_Y:2);
  for(const n of nodes){const p=layout.get(n.index),el=n.label;if(!el)continue;el.hidden=!p;if(!p)continue;n.cluster=p.members||[n];const count=n.cluster.length,dot=el.querySelector('.dot'),text=count>1?String(count):KINDS[n.record.kind].symbol;if(dot.textContent!==text)dot.textContent=text;el.classList.toggle('cluster',count>1);el.setAttribute('aria-label',count>1?`查看此處 ${count} 個地點`:`選取${n.record.name}`);el.style.left=p.x+'px';el.style.top=p.y+'px';el.classList.toggle('compact',p.compact);el.style.zIndex=p.selected?'3000':String(100+Math.round(p.y));}
  const compass=$('.compass svg');compass.style.transform=`rotate(${-engine.angle*180/Math.PI}deg)`;
  if(Math.floor(elapsed*4)!==Math.floor((elapsed-dt)*4)){
@@ -1963,6 +2184,13 @@ function bindControls(){
  $$('.dialog-close').forEach(b=>b.onclick=()=>b.closest('dialog').close());$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
  $('#close-panel').onclick=closePanel;$$('[data-panel]').forEach(b=>b.onclick=()=>openPanel(b.dataset.panel));
  $('#region').onchange=e=>navigateRegion(e.target.value);
+ $('#region-overview').onclick=()=>{
+  closeMapMenu();if(tideView)exitTideView();returnToMap();start();
+  const view=scenicView($('#region').value,innerWidth,innerHeight);
+  if(!view)return;
+  inspectPoint=view.point;mapOverview=false;
+  engine.tilt=MAP_3D_TILT;engine.angle=engine.scenic?SCENIC_ANGLE:0;engine.zoom=view.zoom;
+ };
  $('#tide-bar-range').oninput=e=>{tidePlaying=false;simMinute=Number(e.target.value);updateTideBar()};$('#tide-play').onclick=()=>{tidePlaying=!tidePlaying;updateTideBar()};$('#tide-exit').onclick=exitTideView;
  $('#gps-toggle').onclick=()=>{closeMapMenu();toggleGps()};$('#gps-chip').onclick=gpsRecenter;
  $('#map-more').onclick=e=>{e.stopPropagation();const open=!$('#map-tools').classList.contains('open');$('#map-tools').classList.toggle('open',open);$('#map-more').setAttribute('aria-expanded',String(open))};
@@ -1977,7 +2205,7 @@ function bindControls(){
  $('#world').addEventListener('wheel',e=>{e.preventDefault();mapOverview=false;engine.zoom=clamp(engine.zoom+e.deltaY*.025,3,mapMode()?650:39)},{passive:false});
  /* 手機：兩指縮放地圖（單指拖曳、點選道路維持原本行為） */
  const touches=new Map();let pinch=null;const pinchSpan=()=>{const [a,b]=[...touches.values()];return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
- const onMap=t=>t===$('#world')||!!t?.closest?.('#labels');
+ const onMap=t=>t===$('#world')||!!t?.closest?.('#labels,#scenic-annotations');
  window.addEventListener('pointerdown',e=>{if(currentPanel||e.pointerType!=='touch'||!onMap(e.target))return;touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touches.size===2){drag=null;pinch={span:pinchSpan(),zoom:engine.zoom}}});
  window.addEventListener('pointermove',e=>{if(!touches.has(e.pointerId))return;touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&touches.size>=2){mapOverview=false;engine.zoom=clamp(pinch.zoom*pinch.span/pinchSpan(),3,mapMode()?650:39)}});
  const endTouch=e=>{touches.delete(e.pointerId);if(touches.size<2)pinch=null;if(touches.size)drag=null};window.addEventListener('pointerup',endTouch);window.addEventListener('pointercancel',endTouch);
@@ -2273,11 +2501,21 @@ async function prepareCoastline(){
 }
 async function init(){
  try{
-  data=await loadSheetData();$('#intro-count').textContent=`${data.records.length} 筆美食、景點與廟宇`;
+  data=await loadSheetData();$('#intro-count').textContent=`${data.records.length} 筆美食、景點、廟宇、店家與公務單位`;
   let raw={};try{raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')}catch{saveAvailable=false}save=cleanSave(migrateSave(raw),data.records);
   engine=new Engine($('#world'));engine.configureMap(MAP);engine.tiles=new TileMap(engine,s=>{$('#tile-state').textContent=s;$('.geo-status').classList.toggle('has-map-error',s.includes('未載入'))});engine.zoom=44;loadBuildings(engine).then(b=>{if(b&&engine)engine.buildings=b});
   $('#region').innerHTML=AREAS.map(a=>`<option value="${a}">${a}</option>`).join('');bindControls();setRegion(save.area);
-  $('#map-layer').onchange=e=>{engine.tiles.setLayer(e.target.value);$('#layer-credit').textContent=LAYERS[e.target.value].credit;$('#layer-credit').href=LAYERS[e.target.value].href};
+  scenicAnnotations=new ScenicAnnotations($('#scenic-annotations'),$('#world'),index=>{
+   const n=nodes[index];if(n){start();setTarget(n);}
+  });
+  $('#map-layer').onchange=e=>{
+   const scenic=e.target.value==='scenic';engine.setScenic(scenic);
+   const layer=LAYERS[scenic?'nlsc':e.target.value];
+   if(!scenic)engine.tiles.setLayer(e.target.value);
+   if(scenic){$('#tile-state').textContent='';$('.geo-status').classList.remove('has-map-error');}
+   $('#layer-credit').hidden=scenic;
+   $('#layer-credit').textContent=layer.credit;$('#layer-credit').href=layer.href;
+  };
   $('#coast-retry').onclick=()=>{engine.tiles.retry();prepareCoastline()};$('#map-retry').onclick=()=>engine.tiles.retry();
   $('#north-liao').onclick=()=>navigateTo(data.records.find(r=>r.id===migrateId('temple-76')));
   const sea=data.seaDays[tideDate]||Object.values(data.seaDays)[0];updateSimulation(sea);

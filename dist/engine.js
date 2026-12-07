@@ -50,22 +50,63 @@ export class Engine{
   if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));
   gl.useProgram(this.program);this.attr=['aPos','aNormal','aColor'].map(x=>gl.getAttribLocation(this.program,x));this.uniform=Object.fromEntries(['uMatrix','uTime','uWater','uNight','uMap','uMapSize','uMapOrigin','uTexture'].map(x=>[x,gl.getUniformLocation(this.program,x)]));
   gl.enable(gl.DEPTH_TEST);this.angle=.65;this.tilt=.78;this.zoom=34;this.focus=[0,0,0];this.night=0;
-  this.dynamic=gl.createBuffer();this.world=null;this.water=null;this.matrix=null;this.rect=null;
+  this.scenic=true;this.dynamic=gl.createBuffer();this.world=null;this.water=null;this.matrix=null;this.rect=null;
   // Always bind a complete texture, including the uncovered-island illustration mode.
   this.mapTexture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.mapTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  }
+ setScenic(enabled){
+  if(this.scenic===enabled)return;
+  this.scenic=enabled;
+  if(this.mapBounds)this.configureMap(this.mapBounds,this.coastline);
+ }
  configureMap(bounds,coast=null){
+  this.mapBounds=bounds;this.coastline=coast;
   const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=Math.round(1536*bounds.height/bounds.width);const ctx=canvas.getContext('2d');
-  ctx.fillStyle='#bbdce5';ctx.fillRect(0,0,canvas.width,canvas.height);
-  if(coast){ctx.beginPath();for(const r of coast.rings){r.points.forEach((p,i)=>{const x=(p.x-bounds.minX)/bounds.width*canvas.width,y=(p.z-bounds.minZ)/bounds.height*canvas.height;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()}ctx.fillStyle='#e6ecd5';ctx.fill('evenodd')}
+  const w=canvas.width,h=canvas.height;
+  if(this.scenic){
+   const sea=ctx.createLinearGradient(0,h,w,0);sea.addColorStop(0,'#5e9fb6');sea.addColorStop(.56,'#83c1ce');sea.addColorStop(1,'#aed9d6');ctx.fillStyle=sea;
+  }else ctx.fillStyle='#bbdce5';
+  ctx.fillRect(0,0,w,h);
+  if(this.scenic){
+   let seed=2383;
+   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+   ctx.beginPath();ctx.strokeStyle='#e7f6dc82';ctx.lineWidth=.65;
+   for(let i=0;i<620;i++){
+    const x=random()*w,y=random()*h,n=1.2+random()*4;
+    ctx.moveTo(x,y);ctx.quadraticCurveTo(x+n*.5,y-.45,x+n,y);
+   }
+   ctx.stroke();
+  }
+  if(coast){
+   ctx.beginPath();
+   for(const r of coast.rings){
+    r.points.forEach((p,i)=>{const x=(p.x-bounds.minX)/bounds.width*w,y=(p.z-bounds.minZ)/bounds.height*h;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.closePath();
+   }
+   if(this.scenic){
+    ctx.lineJoin='round';ctx.lineCap='round';
+    ctx.lineWidth=3;ctx.strokeStyle='#a9d0b8';ctx.stroke();
+    ctx.lineWidth=1.05;ctx.strokeStyle='#dce0bc';ctx.stroke();
+    const land=ctx.createLinearGradient(0,h*.92,w,h*.07);
+    land.addColorStop(0,'#b4c58c');land.addColorStop(.48,'#d4dda7');land.addColorStop(1,'#aec995');ctx.fillStyle=land;ctx.fill('evenodd');
+   }else{ctx.fillStyle='#e6ecd5';ctx.fill('evenodd');}
+  }
   const gl=this.gl;gl.bindTexture(gl.TEXTURE_2D,this.mapTexture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
   this.mapSize=[bounds.width,bounds.height];this.mapOrigin=[bounds.minX,bounds.minZ];
   if(this.mapMesh)gl.deleteBuffer(this.mapMesh.buffer);const g=new Geometry();g.quad([bounds.minX,.85,bounds.minZ],[bounds.minX,.85,bounds.maxZ],[bounds.maxX,.85,bounds.maxZ],[bounds.maxX,.85,bounds.minZ],'#ffffff');this.mapMesh=this.upload(g);
  }
  upload(geo){const gl=this.gl,b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geo.v),gl.STATIC_DRAW);return{buffer:b,count:geo.v.length/9}}
  setWorld(geo){if(this.world)this.gl.deleteBuffer(this.world.buffer);this.world=this.upload(geo)}
- setRoads(geo){if(this.roadMesh)this.gl.deleteBuffer(this.roadMesh.buffer);this.roadMesh=geo?this.upload(geo):null}
+ setRoads(geo){
+  for(const mesh of [this.roadMesh,this.scenicRoadMesh])if(mesh)this.gl.deleteBuffer(mesh.buffer);
+  this.roadMesh=geo?this.upload(geo):null;this.scenicRoadMesh=null;
+  if(geo){
+   const painted=new Geometry();painted.v=geo.v.slice();
+   for(let i=6;i<painted.v.length;i+=9){painted.v[i]=.86;painted.v[i+1]=.78;painted.v[i+2]=.63}
+   this.scenicRoadMesh=this.upload(painted);
+  }
+ }
  setRoute(geo){if(this.routeMesh)this.gl.deleteBuffer(this.routeMesh.buffer);this.routeMesh=geo?this.upload(geo):null}
  draw(mesh,water=0,map=0){const gl=this.gl;gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);this.attr.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});gl.uniform1f(this.uniform.uWater,water);gl.uniform1f(this.uniform.uMap,map);gl.drawArrays(gl.TRIANGLES,0,mesh.count)}
  render(time,dynamic){
@@ -75,7 +116,7 @@ export class Engine{
   const depth=Math.max(150,this.zoom*3);this.matrix=mult(ortho(-this.zoom*aspect,this.zoom*aspect,-this.zoom,this.zoom,-depth,depth+100),lookAt(eye,f));
   gl.uniformMatrix4fv(this.uniform.uMatrix,false,this.matrix);gl.uniform1f(this.uniform.uTime,time);gl.uniform1f(this.uniform.uNight,this.night);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.mapTexture);gl.uniform1i(this.uniform.uTexture,0);gl.uniform2f(this.uniform.uMapSize,...(this.mapSize||[1,1]));gl.uniform2f(this.uniform.uMapOrigin,...(this.mapOrigin||[0,0]));
-  if(this.mapVisible&&this.mapMesh){this.draw(this.mapMesh,0,1);this.tiles?.render();if(this.roadMesh)this.draw(this.roadMesh);this.buildings?.render();if(this.routeMesh)this.draw(this.routeMesh)}else if(this.water)this.draw(this.water,1);if(this.world)this.draw(this.world);
+  if(this.mapVisible&&this.mapMesh){this.draw(this.mapMesh,0,1);if(!this.scenic)this.tiles?.render();if(this.roadMesh)this.draw(this.scenic&&this.scenicRoadMesh?this.scenicRoadMesh:this.roadMesh);this.buildings?.render();if(this.routeMesh)this.draw(this.routeMesh)}else if(this.water)this.draw(this.water,1);if(this.world)this.draw(this.world);
   gl.bindBuffer(gl.ARRAY_BUFFER,this.dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dynamic.v),gl.DYNAMIC_DRAW);this.draw({buffer:this.dynamic,count:dynamic.v.length/9});
  }
  project(p){if(!this.matrix)return null;const m=this.matrix;return{x:((m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])*.5+.5)*this.canvas.clientWidth,y:(.5-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])*.5)*this.canvas.clientHeight}}
