@@ -8,6 +8,7 @@ import * as model from '../dist/model.js';
 import * as map from '../dist/map.js';
 import * as places from '../dist/places.js';
 import * as media from '../dist/media.js';
+import {scenicImage,scenicView} from '../dist/scenic-map.js';
 import {RoadNavigation} from '../dist/roads.js';
 import {Coastline} from '../dist/coastline.js';
 import {TravelPlanner,Journey} from '../dist/travel.js';
@@ -27,7 +28,7 @@ class Element{
 }
 const elements=new Map(),get=s=>{if(!elements.has(s))elements.set(s,new Element());return elements.get(s)};
 const document={body:new Element(),activeElement:{tagName:'BODY'},querySelector:s=>s==='#destination-photo'&&!get('#destination').innerHTML.includes('id="destination-photo"')?null:get(s),querySelectorAll:()=>[],addEventListener(){}};
-const storage=new Map(),context=vm.createContext({...engineModule,...model,...map,...places,...media,...enf,...idMigrate,RoadNavigation,Coastline,TravelPlanner,Journey,document,window:{addEventListener(){}},innerWidth:390,innerHeight:844,localStorage:{setItem(k,v){storage.set(k,v)}},Intl,Date,Set,Map,console,setTimeout:()=>1,clearTimeout(){},requestAnimationFrame(){},performance:{now:()=>Date.now()},isSecureContext:true,navigator:{geolocation:{watchPosition(ok){globalThis.__gpsFix=ok;ok({coords:{latitude:23.5745,longitude:119.6395,accuracy:12}});return 7},clearWatch(){}}}});
+const storage=new Map(),context=vm.createContext({...engineModule,...model,...map,...places,...media,scenicImage,scenicView,...enf,...idMigrate,RoadNavigation,Coastline,TravelPlanner,Journey,document,window:{addEventListener(){}},innerWidth:390,innerHeight:844,localStorage:{setItem(k,v){storage.set(k,v)}},Intl,Date,Set,Map,console,setTimeout:()=>1,clearTimeout(){},requestAnimationFrame(){},performance:{now:()=>Date.now()},isSecureContext:true,navigator:{geolocation:{watchPosition(ok){globalThis.__gpsFix=ok;ok({coords:{latitude:23.5745,longitude:119.6395,accuracy:12}});return 7},clearWatch(){}}}});
 let source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/\ninit\(\);\s*$/,'');
 source+=`\nglobalThis.controlTest={setup(d,n,planner){data=d;navigation=n;nodes=mapPlaces(d.records,n);journey=new Journey(planner);save=cleanSave({},d.records);player=regionalSpawn(nodes,'馬公市');engine={mapVisible:true,zoom:12,angle:0,tilt:1.12,focus:[player.x,0,player.z],water:{},lastWater:0,setWorld(){},setRoute(){},project(){return null},render(){}};started=true;mapReady=true;$('#region').value='馬公市';$('#place-kind').value='sight';bindControls()},state:()=>({player:{...player},journey,save,shown:displayedNodes().length,area:$('#region').value,map:mapMode()}),frame,setRegion,returnToMap,gps:()=>gps,clearTarget,enforce:()=>enforce,prepareEnforcePoints};`;
 vm.runInContext(source,context);const api=context.controlTest;api.setup(data,nav,planner);
